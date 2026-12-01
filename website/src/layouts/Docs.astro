@@ -1,0 +1,44 @@
+---
+import Site from './Site.astro';
+import { fromBase } from '../lib/site.mjs';
+import { sidebar } from '../lib/source.mjs';
+
+const { title, description, currentPath, sections = [], area = 'docs' } = Astro.props;
+---
+<Site {title} {description} {area}>
+  <div class="docs-shell">
+    <nav class="docs-sidebar" aria-label="文档导航">
+      <details open>
+        <summary>文档导航</summary>
+        <p class="sidebar-title">使用文档</p>
+        {sidebar.map((group) => (
+          <div class="sidebar-group">
+            <p>{group.title}</p>
+            <ul>
+              {group.links.map((link) => (
+                <li><a href={fromBase(link.href)} aria-current={link.href === currentPath ? 'page' : undefined}>{link.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </details>
+    </nav>
+    <main id="main-content" class="doc-main">
+      <header class="doc-heading">
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
+      </header>
+      <slot />
+    </main>
+    <aside class="doc-outline">
+      {sections.length > 0 && <nav aria-label="本页目录">
+        <p>本页目录</p>
+        <ul>{sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
+      </nav>}
+    </aside>
+  </div>
+</Site>
+<script>
+  import { enhanceDocs } from '../lib/enhancements.mjs';
+  enhanceDocs();
+</script>

@@ -1,0 +1,52 @@
+---
+import logo from '../../../assets/logo.png';
+import { fromBase, navigation, productName, repository } from '../lib/site.mjs';
+import '../styles/site.css';
+
+const { title, description, area = 'docs' } = Astro.props;
+const pageTitle = title ? `${title} · ${productName}` : `${productName} · 连接 Visual Studio 2015`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4f0ff" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/png" href={logo.src} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳转到内容</a>
+    <header class="site-header">
+      <div class:list={['header-inner', { 'wide-header': area !== 'home' }]}>
+        <a class="brand" href={fromBase()}>
+          <img src={logo.src} width="36" height="36" alt="" />
+          <span>{productName}</span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          {navigation.map((link) => (
+            <a href={fromBase(link.href)} aria-current={link.area === area ? 'page' : undefined}>{link.title}</a>
+          ))}
+          <a class="github-link" href={repository}>GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <a class="brand" href={fromBase()}>
+          <img src={logo.src} width="26" height="26" alt="" />
+          <span>{productName}</span>
+        </a>
+        <a href={repository}>GitHub</a>
+        <a href={`${repository}/blob/main/LICENSE`}>MIT 许可证</a>
+      </div>
+    </footer>
+  </body>
+</html>

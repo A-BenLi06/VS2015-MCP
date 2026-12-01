@@ -1,0 +1,17 @@
+---
+import Docs from '../layouts/Docs.astro';
+
+const { doc, currentPath, documentUrl } = Astro.props;
+---
+<Docs title={doc.title} description={doc.description} {currentPath} sections={doc.sections}>
+  <article class="prose">
+    {doc.intro && <Fragment set:html={doc.intro} />}
+    {doc.sections.map(({ id, title, body }) => (
+      <section aria-labelledby={id}>
+        <h2 id={id}>{title}</h2>
+        <Fragment set:html={body} />
+      </section>
+    ))}
+    {documentUrl && <p class="source-note"><a href={documentUrl}>在 GitHub 查看本指南原文</a></p>}
+  </article>
+</Docs>

@@ -1,0 +1,6 @@
+---
+import DocArticle from '../../components/DocArticle.astro';
+import { quickStart } from '../../lib/content.mjs';
+import { docsPath } from '../../lib/site.mjs';
+---
+<DocArticle doc={quickStart} currentPath={docsPath} />

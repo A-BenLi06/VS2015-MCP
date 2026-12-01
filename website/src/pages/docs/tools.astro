@@ -1,0 +1,33 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { fromBase, repository, toolsPath, guidePath } from '../../lib/site.mjs';
+import { toolCount, toolRows } from '../../lib/source.mjs';
+---
+<Docs title="工具参考" description={`查询 VS2015 MCP 的 ${toolCount} 项工具。输入工具名或用途，定位所需调用。`} area="tools" currentPath={toolsPath}>
+  <div class="tool-filter" data-tool-filter hidden>
+    <label for="tool-search">查找工具</label>
+    <input type="search" id="tool-search" placeholder="例如 msbuild、截图、ETL" autocomplete="off" aria-controls="tool-directory" />
+    <p role="status" aria-live="polite"></p>
+  </div>
+  <div class="prose">
+    <p>工具参数由 MCP 服务通过 <code>tools/list</code> 提供。构建参数及可执行计划示例请参阅<a href={fromBase(guidePath('cli-guide'))}>命令行构建指南</a>。</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="工具清单">
+      <table id="tool-directory">
+        <thead><tr><th scope="col">工具</th><th scope="col">用途</th></tr></thead>
+        <tbody>
+          {toolRows.map(({ names, description }) => (
+            <tr data-tool-row>
+              <td>{names.map((name) => <code id={name}>{name}</code>)}</td>
+              <td>{description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="source-note"><a href={`${repository}/blob/main/visual-studio-2015-mcp/README.md`}>在 GitHub 查看服务手册</a></p>
+  </div>
+</Docs>
+<script>
+  import { enableToolFilter } from '../../lib/enhancements.mjs';
+  enableToolFilter();
+</script>

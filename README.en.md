@@ -6,7 +6,7 @@
 
 </div>
 
-[简体中文](README.md)
+[Project website and documentation (Chinese)](https://a-benli06.github.io/VS2015-MCP/) · [简体中文](README.md)
 
 A local stdio MCP service for Windows. It drives Visual Studio 2015 Update 3 (MSBuild 14) in controlled sessions with explicit identity checks. It supports builds, structured diagnostics, debugging, process and performance sampling, historical comparisons, persistent IDE automation, Windows Phone 8.1 and Windows 10 Mobile emulator control, Device Portal, and offline guest ETL analysis.
 

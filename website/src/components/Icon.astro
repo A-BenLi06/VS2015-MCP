@@ -1,0 +1,14 @@
+---
+const { name, size = 24 } = Astro.props;
+const shapes = {
+  code: 'm8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16',
+  terminal: 'm4 5 7 7-7 7M14 19h7',
+  layers: 'm12 2 10 6-10 6L2 8l10-6ZM2 12l10 6 10-6M2 16l10 6 10-6',
+  monitor: 'M3 3h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 19v4M8 23h8',
+  boxes: 'm12 2 5 3v6l-5 3-5-3V5l5-3ZM7 11l-5 3v6l5 3 5-3v-6m5-3 5 3v6l-5 3-5-3',
+  pulse: 'M1 13h5l4-10 5 18 3-8h5',
+};
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={shapes[name]} />
+</svg>
