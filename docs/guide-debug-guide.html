@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VS2015 与命令行调试 · VS2015 MCP</title><meta name="description" content="通过 VS2015 MCP 使用命令行调试的专题指南。"><meta name="theme-color" content="#f4f0ff"><meta property="og:title" content="VS2015 与命令行调试 · VS2015 MCP"><meta property="og:description" content="通过 VS2015 MCP 使用命令行调试的专题指南。"><meta property="og:type" content="website"><link rel="canonical" href="https://a-benli06.github.io/VS2015-MCP/docs/guide-debug-guide.html"><link rel="icon" type="image/png" href="/VS2015-MCP/_astro/logo.Rrn48rBg.png"><link rel="stylesheet" href="/VS2015-MCP/_astro/source.CfkY-9-T.css"></head><body><a class="skip-link" href="#main-content">跳转到内容</a><header class="site-header"><div class="header-inner wide-header"><a class="brand" href="/VS2015-MCP/"><img src="/VS2015-MCP/_astro/logo.Rrn48rBg.png" width="36" height="36" alt=""><span>VS2015 MCP</span></a><nav class="site-nav" aria-label="主导航"><a href="/VS2015-MCP/">首页</a><a href="/VS2015-MCP/docs/quick-start.html" aria-current="page">使用文档</a><a href="/VS2015-MCP/docs/tools.html">工具参考</a><a class="github-link" href="https://github.com/A-BenLi06/VS2015-MCP">GitHub</a></nav></div></header><div class="docs-shell"><nav class="docs-sidebar" aria-label="文档导航"><details open><summary>文档导航</summary><p class="sidebar-title">使用文档</p><div class="sidebar-group"><p>入门</p><ul><li><a href="/VS2015-MCP/docs/quick-start.html">快速开始</a></li><li><a href="/VS2015-MCP/docs/troubleshooting.html">常见问题</a></li></ul></div><div class="sidebar-group"><p>专题指南</p><ul><li><a href="/VS2015-MCP/docs/guide-cli-guide.html">命令行构建</a></li><li><a href="/VS2015-MCP/docs/guide-ide-guide.html">IDE 自动化</a></li><li><a href="/VS2015-MCP/docs/guide-debug-guide.html" aria-current="page">命令行调试</a></li><li><a href="/VS2015-MCP/docs/guide-diagnostics-performance.html">诊断与性能</a></li><li><a href="/VS2015-MCP/docs/guide-phone-guide.html">手机模拟器</a></li><li><a href="/VS2015-MCP/docs/guide-mobile-performance.html">手机性能分析</a></li></ul></div><div class="sidebar-group"><p>参考</p><ul><li><a href="/VS2015-MCP/docs/tools.html">工具参考</a></li></ul></div></details></nav><main id="main-content" class="doc-main"><header class="doc-heading"><h1>VS2015 与命令行调试</h1><p>通过 VS2015 MCP 使用命令行调试的专题指南。</p></header><article class="prose"><p>先调用 <code>vs2015_debug_discover</code>。VS2015 的 <code>devenv</code>、<code>msvsmon</code> 与 CDB 各有用途：devenv 提供 IDE 入口，msvsmon 是远程调试监听器，CDB 才提供这里使用的批处理诊断。CDB 来自独立的 Debugging Tools for Windows；本扩展不会自动安装或启动远程监听。</p>
+<table>
+<thead>
+<tr>
+<th>MCP 工具</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vs2015_debug_dump</code></td>
+<td>离线 dump 异常上下文、线程栈、模块、分析；可用 Framework SOS</td>
+</tr>
+<tr>
+<td><code>vs2015_debug_snapshot</code></td>
+<td>对已有宿主 PID 使用 <code>-pvr</code>，结束用 <code>qd</code>；线程保持运行，栈可能不一致</td>
+</tr>
+<tr>
+<td><code>vs2015_debug_launch_snapshot</code></td>
+<td>新建目标，在初始加载器断点取快照后结束新进程；不会运行到 Main</td>
+</tr>
+<tr>
+<td><code>vs2015_debug_ide_launch</code></td>
+<td><code>devenv /DebugExe</code> 打开交互式 VS2015 调试器</td>
+</tr>
+</tbody>
+</table>
+<p>CLI 工具明确要求 x86/x64 架构。可设置 debuggerRoot、symbolPath、imagePath、sourcePath、encoding、timeoutMs、maxOutputChars、dryRun；显式 debuggerRoot 错误时不回退。原始诊断转录写入 history，可用 <code>vs2015_history_artifact</code> 再读。</p>
+<p>已安装的 Debugging Tools 可直接传 <code>debuggerRoot</code> 或设置 <code>VS2015_MCP_DEBUGGER_ROOT</code>。另提供 <code>scripts/Get-WindowsDebugger.ps1</code>：从固定的微软官方 WinDbg MSIX 包按 HTTP Range 提取经过验证的 x64 CDB 及依赖，验证全部 PE 的 Microsoft Authenticode 后发布到独立用户目录。它不运行安装器、不修改 PATH。当前固定包为 1.2611.4001.0；并未验证整个 MSIX 签名，只校验实际使用 PE 的签名及下载内容完整性。不覆盖已经存在的版本目录。x86／其他系统需另行选择匹配的调试器，不能据 x64 实测推断兼容。</p>
+<p>托管诊断用 <code>managedRuntime:&quot;clr&quot;</code>（Framework 4）或 <code>&quot;mscorwks&quot;</code>（Framework 2/3.5），通过 <code>.loadby sos</code> 加载匹配扩展并查询线程、托管栈与异常。分析 heap 时：</p>
+<pre><code class="language-json">{&quot;dumpPath&quot;:&quot;D:/dumps/App.dmp&quot;,&quot;architecture&quot;:&quot;x86&quot;,&quot;managedRuntime&quot;:&quot;clr&quot;,&quot;heapSummary&quot;:true,&quot;dryRun&quot;:true}
+</code></pre>
+<p><code>heapSummary</code> 只对离线 dump 开放，执行 <code>!eeheap -gc</code> 和 <code>!dumpheap -stat</code>，得到 GC 堆与类型大小统计。需要 dump 实际包含堆页及匹配 SOS/DAC；普通 minidump 未必足够。类型大小不是 retained size，也不重建历史分配调用栈。输出中的扩展错误、缺内存和缺符号信息必须保留，不从空表推出堆为空。</p>
+<p>现有目标快照结束用 <code>qd</code>；新建加载器快照用 <code>q</code> 终止那个新目标。脚本禁用 shell 命令并覆盖隐式启动文件。<code>reportCompletion</code> 仅表示转录结束标记到达；CDB 退出 0 不能证明每条扩展命令成功。没有持久调试会话、交互断点或单步控制；这些仍使用 VS2015 IDE。IDE handoff 不接收应用参数，应用参数通过 IDE 调试属性配置。</p>
+<p>本机 CDB 10.0.29680.1004 在 <code>-pvr -pd</code> 组合下会在执行诊断前退出，且退出码仍为 0。本实现只在非侵入快照中移除冗余 <code>-pd</code>；缺少完成标记时返回 <code>DEBUG_REPORT_INCOMPLETE</code>。这不是侵入式附加失败后的自动退让。非侵入模式也不保证忙碌进程的栈／内存视图一致。</p>
+<p>手机模拟器的启动、部署、触摸和截图继续使用 phone 工具。宿主 CDB PID 不能替代 WP8.1／Win10M 客体应用的远程调试连接。Win10M 输入和截图仍取决于 shell/tools pipe 是否就绪。</p>
+<p>依据：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/cdb-command-line-options">CDB 选项</a>、<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/noninvasive-debugging--user-mode-">非侵入式调试</a>、<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/ending-a-debugging-session-in-cdb">结束 CDB 会话</a>、<a href="https://learn.microsoft.com/en-us/dotnet/framework/tools/sos-dll-sos-debugging-extension">Framework SOS</a>、<a href="https://learn.microsoft.com/en-us/visualstudio/ide/reference/debugexe-devenv-exe?view=vs-2022">/DebugExe</a>。最后一项使用现行文档说明入口，并用本机 VS2015 文件／帮助确认存在性，不据此声称支持新版调试特性。</p>
+<p>2026-11-17（UTC+08:00）已用微软签名 CDB 完成自建 Framework x64 进程的真实 MCP 快照，取得托管栈且目标保持运行；还从自建进程的完整 dump 取得 SOS 堆表，确认 16 个保留对象和约 16 MiB 数组。测试进程均已清理。OS 符号未配齐，因此没有确认 <code>!analyze</code> 的根因分析结果；原始缺符号／退出警告保留。</p>
+<p class="source-note"><a href="https://github.com/A-BenLi06/VS2015-MCP/blob/main/visual-studio-2015-mcp/docs/debug-guide.md">在 GitHub 查看本指南原文</a></p></article></main><aside class="doc-outline"></aside></div><footer class="site-footer"><div class="shell footer-inner"><a class="brand" href="/VS2015-MCP/"><img src="/VS2015-MCP/_astro/logo.Rrn48rBg.png" width="26" height="26" alt=""><span>VS2015 MCP</span></a><a href="https://github.com/A-BenLi06/VS2015-MCP">GitHub</a><a href="https://github.com/A-BenLi06/VS2015-MCP/blob/main/LICENSE">MIT 许可证</a></div></footer></body></html><script type="module" src="/VS2015-MCP/_astro/Docs.astro_astro_type_script_index_0_lang.CJOL1pPz.js"></script>

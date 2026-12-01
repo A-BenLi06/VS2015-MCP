@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>手机客体性能：已核对的接入路径 · VS2015 MCP</title><meta name="description" content="通过 VS2015 MCP 使用手机性能分析的专题指南。"><meta name="theme-color" content="#f4f0ff"><meta property="og:title" content="手机客体性能：已核对的接入路径 · VS2015 MCP"><meta property="og:description" content="通过 VS2015 MCP 使用手机性能分析的专题指南。"><meta property="og:type" content="website"><link rel="canonical" href="https://a-benli06.github.io/VS2015-MCP/docs/guide-mobile-performance.html"><link rel="icon" type="image/png" href="/VS2015-MCP/_astro/logo.Rrn48rBg.png"><link rel="stylesheet" href="/VS2015-MCP/_astro/source.CfkY-9-T.css"></head><body><a class="skip-link" href="#main-content">跳转到内容</a><header class="site-header"><div class="header-inner wide-header"><a class="brand" href="/VS2015-MCP/"><img src="/VS2015-MCP/_astro/logo.Rrn48rBg.png" width="36" height="36" alt=""><span>VS2015 MCP</span></a><nav class="site-nav" aria-label="主导航"><a href="/VS2015-MCP/">首页</a><a href="/VS2015-MCP/docs/quick-start.html" aria-current="page">使用文档</a><a href="/VS2015-MCP/docs/tools.html">工具参考</a><a class="github-link" href="https://github.com/A-BenLi06/VS2015-MCP">GitHub</a></nav></div></header><div class="docs-shell"><nav class="docs-sidebar" aria-label="文档导航"><details open><summary>文档导航</summary><p class="sidebar-title">使用文档</p><div class="sidebar-group"><p>入门</p><ul><li><a href="/VS2015-MCP/docs/quick-start.html">快速开始</a></li><li><a href="/VS2015-MCP/docs/troubleshooting.html">常见问题</a></li></ul></div><div class="sidebar-group"><p>专题指南</p><ul><li><a href="/VS2015-MCP/docs/guide-cli-guide.html">命令行构建</a></li><li><a href="/VS2015-MCP/docs/guide-ide-guide.html">IDE 自动化</a></li><li><a href="/VS2015-MCP/docs/guide-debug-guide.html">命令行调试</a></li><li><a href="/VS2015-MCP/docs/guide-diagnostics-performance.html">诊断与性能</a></li><li><a href="/VS2015-MCP/docs/guide-phone-guide.html">手机模拟器</a></li><li><a href="/VS2015-MCP/docs/guide-mobile-performance.html" aria-current="page">手机性能分析</a></li></ul></div><div class="sidebar-group"><p>参考</p><ul><li><a href="/VS2015-MCP/docs/tools.html">工具参考</a></li></ul></div></details></nav><main id="main-content" class="doc-main"><header class="doc-heading"><h1>手机客体性能：已核对的接入路径</h1><p>通过 VS2015 MCP 使用手机性能分析的专题指南。</p></header><article class="prose"><p>手机模拟器操控与手机应用性能采集使用不同通道。已有 phone 工具负责启动、部署、输入、截图等；<code>vs2015_profile_sample</code> 和本机 CDB 面向宿主 PID。把 XDE 的 PID 传给它们只能测模拟器宿主进程，不能代表 WP8.1／Win10M 应用。</p>
+<p>WP8.1 已通过 <code>phone_session_wpr_status/start/stop</code> 提供 CPU profile 客体采集。下表同时列出已实现通道和后续平台接入路径。</p>
+<table>
+<thead>
+<tr>
+<th>平台</th>
+<th>可继续接入的客体通道</th>
+<th>当前证据与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WP8.1</td>
+<td>Developer Power Tools → CoreCon 服务 → WpWpr → ETL</td>
+<td>本机有 x86/ARM guest helper、服务和 Recorder/Monitor 组件；需连接、部署并启动客体服务</td>
+</tr>
+<tr>
+<td>Win10M 1511+</td>
+<td>Device Portal 进程指标、ETW provider、WPR</td>
+<td>14393 已验证真实读数、WPR 启停、Portal 在线下载和 ETL 解析</td>
+</tr>
+<tr>
+<td>两类平台的托管堆</td>
+<td>VS 手机 MemoryProfilerCollectionAgent</td>
+<td>已找到对应架构的客体 agent 与 CoreCon 部署定义；独立命令行编排及结果解析尚未验证</td>
+</tr>
+</tbody>
+</table>
+<p>WP8.1 SDK 的 <code>Tools/PowerTools/Support/{x86,ARM}/WpWpr.exe</code> 是<strong>客体程序</strong>。已从本机微软组件确认 <code>startWpr</code> 服务命令及 <code>-start</code>、<code>-stop</code>、<code>-status</code>、<code>-cancel</code> 协议，不能在宿主直接执行，也不能把 UI 中出现 Heap profile 视为已采集到托管分配调用栈。新建 CoreCon 服务连接可能部署并启动 guest agent，因此不是纯只读动作。</p>
+<p>Win10M 可探测 <code>/api/resourcemanager/processes</code>、<code>/api/resourcemanager/systemperf</code>、<code>/api/etw/providers</code>、<code>/api/wpr/status</code>。WPR profile 应来自目标设备，不能假定与桌面相同。特别注意：<strong><code>GET /api/wpr/trace</code> 是停止采集并写出 ETL，状态查询是 <code>/api/wpr/status</code>。</strong> 已在采集的设备不能自动接管或取消。WPR 同一设备只有一个会话且没有所有权 token，本地锁无法隔离外部工具。</p>
+<p>CPU 曲线、工作集、Private Bytes、GC 事件、分配类型与对象引用图是不同数据。GC／类型热点取决于实际客体运行时、provider 和 profile；UWP .NET Native 也不能套用桌面 CLR 计数器。客体 ETL 的符号分析需要对应手机系统二进制、PDB 及进程身份。SDK 内的 CPU/NativeMemory agent 存在并不等于已提供可用的通用 CLI。</p>
+<p>来源与适用范围：</p>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/previous-versions/windows/uwp/debug-test-perf/device-portal-mobile">Windows 10 Mobile Device Portal</a>：Mobile 1511 起的门户、连接和配对；WP8.1 没有同一门户。</li>
+<li><a href="https://learn.microsoft.com/en-us/windows/uwp/debug-test-perf/device-portal-api-core">Device Portal Core API</a>：进程、ETW、WPR 路径和 Mobile 支持标记。</li>
+<li><a href="https://devblogs.microsoft.com/devops/performance-profiling-on-windows-phone-8-1-with-visual-studio/">VS 中的 WP8.1 性能分析</a>：WinRT 与 Silverlight 工作流不同，Memory/Energy 依赖相应更新；模拟器性能不等同真机。</li>
+<li><a href="https://devblogs.microsoft.com/devops/diagnosing-memory-issues-with-the-new-memory-usage-tool-in-visual-studio/">Memory Usage 工具</a>：类型、快照差异和引用分析的实际含义。</li>
+</ul>
+<p>SDK 内部协议经过已安装组件检查和 WP8.1 实机验证，适配器用 agent 8.1 握手限定支持范围。Win10M Device Portal 使用 <code>phone_session_portal_*</code>，调用方式与实际边界见<a href="./guide-phone-guide.html#portal-wpr">手机指南</a>。</p>
+<section aria-labelledby="已验证的-wp81-guest-wpr"><h2 id="已验证的-wp81-guest-wpr">已验证的 WP8.1 Guest WPR</h2><p>持久 PhoneSession 通过 XDE PID、启动时间、Hyper-V VM GUID、CoreCon GUID/locale 和 host/guest endpoint pair 固定客体。phone_session_wpr_status 保留 native output 和 fingerprint，phone_session_wpr_start 只接受类型化的 cpu profile，phone_session_wpr_stop 只接受本控制器返回的 captureId。真实验证返回了 4 MiB ETL，EventsLost=0、BuffersLost=0，PerfView 离线 XML 中包含 CPU sample 事件。</p>
+<p>这条 profile 的证据覆盖客体采集生命周期和 native/module sample。当前报告仍将 managed GC、managed heap、symbol completeness 和应用热点归因标为未验证。</p>
+</section><section aria-labelledby="已验证的-win10m-portal-wpr"><h2 id="已验证的-win10m-portal-wpr">已验证的 Win10M Portal WPR</h2><p>Mobile 14393 的 <code>WebManagement.exe</code> 在 <code>/api/wpr/tracefiles</code> 中检查进程临时目录下的 <code>WPRTraces</code>。目录检查失败时调用与 <code>/api/wpr/status</code> 相同的状态处理函数。Stop 写出 ETL 后，实测该接口返回 <code>Items</code>，其中含文件名、字节数和 FILETIME 创建时间。镜像自带 Portal 前端与微软 REST 参考均使用此枚举接口，再按结果中的文件名下载。<a href="https://learn.microsoft.com/en-us/windows/uwp/debug-test-perf/device-portal-api-core">Device Portal Core API</a></p>
+<p>2026-11-25（UTC+08:00）实测使用 <code>GeneralProfile.wprp</code> 采集，Stop 返回零字节并确认 Idle。采集前无枚举，Stop 后工具按设备时间和 FILETIME 选出唯一候选，并经 HTTPS 下载 11 MiB ETL。公开 MCP 回归核对了下载大小、SHA256、history 一致性和会话清理。PerfView 解析出 44,700 个事件和 848 个 CPU sample 事件，ETL 头部记录 EventsLost=0、BuffersLost=0。</p>
+<h3 id="win10m-应用归因与原生热点实测">Win10M 应用归因与原生热点实测</h3>
+<p>在同一 14393 模拟器部署 UWP x86 测试应用 <code>McpCpu14393</code>，使用 <code>GeneralProfile.wprp</code> 在启动应用前开始采集，经 Portal HTTPS 下载 24 MiB ETL。Portal 报告的 PID 3120 和完整包名与 ETL 的唯一 <code>Process/Start</code> 一致，ETL 还提供 <code>ApplicationID=App</code> 和 <code>UniqueProcessKey</code>。按进程实例归入 23,996 个 CPU 采样，整条 ETL 共 25,982 个。</p>
+<p>将采样指令地址与该进程的 <code>Image/Load</code> 记录关联，使用 GUID 和 age 均匹配的本地 PDB 解析模块相对地址。<code>FixtureHotMix</code> 命中 23,536 个采样，占该应用采样的 98.08%。14,167 个应用采样带栈，其中 13,825 个包含 <code>RunFixtureBatch → FixtureBatchLoop → FixtureHotMix</code>。9,829 个应用采样没有栈，除一个外都出现在最后一个带栈的应用采样之后。ETL 头部的 <code>EventsLost=0</code> 和 <code>BuffersLost=0</code> 与栈覆盖率是独立指标。该次符号验证覆盖测试 DLL 的原生函数。</p>
+<p>本机 PerfView 4.0.0 的 <code>SaveCPUStacks</code> 写出可读、含三个已解析函数的 XML ZIP，随后在 <code>ExecuteUserCommand</code> 中抛出 <code>NullReferenceException</code> 并退出 1。实测用同版 TraceEvent 按精确进程实例独立提取和复核有栈样本，并用匹配 PDB 按采样指令地址复核热点计数。</p>
+</section><section aria-labelledby="etl-事件检查"><h2 id="etl-事件检查">ETL 事件检查</h2><p>调用 <code>vs2015_perfview_report</code>，指定 <code>analysis:&quot;eventsXml&quot;</code>、采集返回的 <code>inputPath</code>、已安装的 <code>perfViewPath</code> 和 <code>dryRun:false</code>。返回 XML、原始分析日志及结构化 <code>eventSummary</code>，并写入 history。<code>eventContentValidated:true</code> 表示实际导出 XML 已完整解析；不会修改采集 receipt 中原有的验证结论。</p>
+<p>2026-11-20（UTC+08:00）真实 WP8.1 ETL 公开工具回归返回 10,941 事件、145 CPU sample 事件、17 未解码事件、39 进程生命周期观察。<code>traceHeaders</code> 原样保留 EventsLost/BuffersLost，缺失字段表示未知。<code>samplesByObservedPidAndName</code> 仅聚合观测到的 PID/name；PID 可能重用，需结合 <code>processObservations</code> 中 UniqueProcessKey 和时间线核对。它不能单独建立包与进程映射，也不输出推断的 CPU 毫秒或已符号化应用热点。</p>
+<p>解析禁止 DTD/外部实体，最多读取 256 MiB XML，并限制分组和生命周期记录数。<code>summaryTruncated</code> 与 omitted 计数表示摘要限制；完整 XML 和分析日志保留供离线检查。未解码事件按 unresolvedEventCount 计数，不视为已识别 provider。缺少 GC/分配事件不能推断为零活动。</p>
+</section><p class="source-note"><a href="https://github.com/A-BenLi06/VS2015-MCP/blob/main/visual-studio-2015-mcp/docs/mobile-performance.md">在 GitHub 查看本指南原文</a></p></article></main><aside class="doc-outline"><nav aria-label="本页目录"><p>本页目录</p><ul><li><a href="#已验证的-wp81-guest-wpr">已验证的 WP8.1 Guest WPR</a></li><li><a href="#已验证的-win10m-portal-wpr">已验证的 Win10M Portal WPR</a></li><li><a href="#etl-事件检查">ETL 事件检查</a></li></ul></nav></aside></div><footer class="site-footer"><div class="shell footer-inner"><a class="brand" href="/VS2015-MCP/"><img src="/VS2015-MCP/_astro/logo.Rrn48rBg.png" width="26" height="26" alt=""><span>VS2015 MCP</span></a><a href="https://github.com/A-BenLi06/VS2015-MCP">GitHub</a><a href="https://github.com/A-BenLi06/VS2015-MCP/blob/main/LICENSE">MIT 许可证</a></div></footer></body></html><script type="module" src="/VS2015-MCP/_astro/Docs.astro_astro_type_script_index_0_lang.CJOL1pPz.js"></script>

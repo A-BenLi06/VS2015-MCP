@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>快速开始 · VS2015 MCP</title><meta name="description" content="在 Windows 上安装 VS2015 MCP，将它接入支持 stdio 的客户端，然后用本机的 MSBuild 14 预览第一次构建。"><meta name="theme-color" content="#f4f0ff"><meta property="og:title" content="快速开始 · VS2015 MCP"><meta property="og:description" content="在 Windows 上安装 VS2015 MCP，将它接入支持 stdio 的客户端，然后用本机的 MSBuild 14 预览第一次构建。"><meta property="og:type" content="website"><link rel="canonical" href="https://a-benli06.github.io/VS2015-MCP/docs/quick-start.html"><link rel="icon" type="image/png" href="/VS2015-MCP/_astro/logo.Rrn48rBg.png"><link rel="stylesheet" href="/VS2015-MCP/_astro/source.CfkY-9-T.css"></head><body><a class="skip-link" href="#main-content">跳转到内容</a><header class="site-header"><div class="header-inner wide-header"><a class="brand" href="/VS2015-MCP/"><img src="/VS2015-MCP/_astro/logo.Rrn48rBg.png" width="36" height="36" alt=""><span>VS2015 MCP</span></a><nav class="site-nav" aria-label="主导航"><a href="/VS2015-MCP/">首页</a><a href="/VS2015-MCP/docs/quick-start.html" aria-current="page">使用文档</a><a href="/VS2015-MCP/docs/tools.html">工具参考</a><a class="github-link" href="https://github.com/A-BenLi06/VS2015-MCP">GitHub</a></nav></div></header><div class="docs-shell"><nav class="docs-sidebar" aria-label="文档导航"><details open><summary>文档导航</summary><p class="sidebar-title">使用文档</p><div class="sidebar-group"><p>入门</p><ul><li><a href="/VS2015-MCP/docs/quick-start.html" aria-current="page">快速开始</a></li><li><a href="/VS2015-MCP/docs/troubleshooting.html">常见问题</a></li></ul></div><div class="sidebar-group"><p>专题指南</p><ul><li><a href="/VS2015-MCP/docs/guide-cli-guide.html">命令行构建</a></li><li><a href="/VS2015-MCP/docs/guide-ide-guide.html">IDE 自动化</a></li><li><a href="/VS2015-MCP/docs/guide-debug-guide.html">命令行调试</a></li><li><a href="/VS2015-MCP/docs/guide-diagnostics-performance.html">诊断与性能</a></li><li><a href="/VS2015-MCP/docs/guide-phone-guide.html">手机模拟器</a></li><li><a href="/VS2015-MCP/docs/guide-mobile-performance.html">手机性能分析</a></li></ul></div><div class="sidebar-group"><p>参考</p><ul><li><a href="/VS2015-MCP/docs/tools.html">工具参考</a></li></ul></div></details></nav><main id="main-content" class="doc-main"><header class="doc-heading"><h1>快速开始</h1><p>在 Windows 上安装 VS2015 MCP，将它接入支持 stdio 的客户端，然后用本机的 MSBuild 14 预览第一次构建。</p></header><article class="prose"><section aria-labelledby="requirements"><h2 id="requirements">环境要求</h2><ul>
+<li>Windows、Node.js 20 或更高版本及 PowerShell 7（<code>pwsh</code>）。</li>
+<li>完整的 Visual Studio 2015 和项目需要的目标 SDK。项目已在 Windows 10 22H2 与 VS2015 Update 3 上验证。单独安装的 Build Tools 2015 目前超出安装发现范围。</li>
+<li>如需使用手机模拟器，还需要对应的 SDK、已安装的模拟器镜像、Hyper-V 和相关权限。参见<a href="./guide-phone-guide.html">手机模拟器指南</a>。</li>
+</ul></section><section aria-labelledby="install"><h2 id="install">安装服务端</h2><p>在普通 PowerShell 7 窗口中克隆仓库，进入服务端目录并安装生产依赖。</p>
+<pre><code class="language-powershell">git clone https://github.com/A-BenLi06/VS2015-MCP.git
+Set-Location .\VS2015-MCP\visual-studio-2015-mcp
+npm ci --omit=dev</code></pre>
+<p>也可以从 GitHub Release 下载 <strong>Source code (zip)</strong>。解压后进入仓库中的 <code>visual-studio-2015-mcp</code> 目录，再执行 <code>npm ci --omit=dev</code>。<a href="https://github.com/A-BenLi06/VS2015-MCP/releases/latest">查看最新 Release</a></p></section><section aria-labelledby="configure"><h2 id="configure">配置客户端</h2><p>在服务端目录运行配置脚本。它读取本机路径并输出 JSON，由你将结果合并到 MCP 客户端配置。</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1</code></pre>
+<p>支持 <code>mcpServers</code> 的客户端可使用下面的结构。路径请以你的脚本输出为准。使用其他格式的客户端时，将 <code>command</code>、<code>args</code>、<code>env</code> 填入对应的 stdio 设置。</p>
+<pre><code class="language-json">{
+  "mcpServers": {
+    "visual-studio-2015": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Projects\\VS2015-MCP\\visual-studio-2015-mcp\\src\\server.mjs"
+      ],
+      "env": {
+        "VS2015_MCP_PWSH": "C:\\Program Files\\PowerShell\\7\\pwsh.exe"
+      }
+    }
+  }
+}</code></pre>
+<p>客户端直接启动 Node.js 与服务端入口。这个入口使用标准输入输出传输 MCP 消息。通常需要在保存配置后重新加载或重启客户端。</p></section><section aria-labelledby="verify"><h2 id="verify">验证连接</h2><p>从普通 PowerShell 环境启动客户端，打开已配置的 <code>visual-studio-2015</code> 服务并调用 <code>vs2015_discover</code>。首次验证可以传入空参数对象 <code>{}</code>。</p>
+<p>在返回结果中查看 <code>capabilities.developerEnvironment</code>、<code>tools.msbuild.version</code>、工具路径和组件缺失提示。已安装且可用的 MSBuild 14 会返回以 <code>14.</code> 开头的版本号。<a href="./tools.html">浏览工具参考</a></p></section><section aria-labelledby="first-build"><h2 id="first-build">预览并执行构建</h2><p>在 MCP 客户端调用 <code>vs2015_inspect_solution</code> 查看解决方案中的项目、配置和平台。将示例路径换成你的 <code>.sln</code> 文件。</p>
+<pre><code class="language-json">{
+  "path": "C:\\Projects\\Example\\Example.sln"
+}</code></pre>
+<p>把结果中实际存在的配置和平台填入 <code>vs2015_msbuild</code>。下面用 <code>Debug</code>、<code>Any CPU</code> 演示。<code>dryRun</code> 初始化工具环境并返回计划，适合先核对命令行。</p>
+<pre><code class="language-json">{
+  "path": "C:\\Projects\\Example\\Example.sln",
+  "targets": [
+    "Build"
+  ],
+  "properties": {
+    "Configuration": "Debug",
+    "Platform": "Any CPU"
+  },
+  "verbosity": "minimal",
+  "dryRun": true
+}</code></pre>
+<p>确认计划后，将 <code>dryRun</code> 改为 <code>false</code> 执行构建，并检查退出码和超时状态。参见<a href="./guide-cli-guide.html">命令行构建指南</a>。</p></section><section aria-labelledby="optional-tools"><h2 id="optional-tools">安装可选工具</h2><p>离线 ETL 报告可使用 PerfView，命令行 dump 和进程快照分析可使用 CDB。项目附带的获取脚本会验证下载并安装到独立的用户目录。</p>
+<pre><code class="language-powershell">pwsh -NoProfile -File .\scripts\Get-PerfView.ps1 -Version 4.0.0
+pwsh -NoProfile -File .\scripts\Get-WindowsDebugger.ps1</code></pre>
+<p>将脚本返回的实际路径通过 <code>-PerfViewPath</code> 和 <code>-DebuggerRoot</code> 传给 <code>Print-McpConfig.ps1</code>，再更新客户端配置。可以用 <code>-HistoryRoot</code> 指定运行记录与诊断产物的目录。参见<a href="./guide-diagnostics-performance.html">诊断与性能指南</a>和<a href="./guide-debug-guide.html">命令行调试指南</a>。</p></section></article></main><aside class="doc-outline"><nav aria-label="本页目录"><p>本页目录</p><ul><li><a href="#requirements">环境要求</a></li><li><a href="#install">安装服务端</a></li><li><a href="#configure">配置客户端</a></li><li><a href="#verify">验证连接</a></li><li><a href="#first-build">预览并执行构建</a></li><li><a href="#optional-tools">安装可选工具</a></li></ul></nav></aside></div><footer class="site-footer"><div class="shell footer-inner"><a class="brand" href="/VS2015-MCP/"><img src="/VS2015-MCP/_astro/logo.Rrn48rBg.png" width="26" height="26" alt=""><span>VS2015 MCP</span></a><a href="https://github.com/A-BenLi06/VS2015-MCP">GitHub</a><a href="https://github.com/A-BenLi06/VS2015-MCP/blob/main/LICENSE">MIT 许可证</a></div></footer></body></html><script type="module" src="/VS2015-MCP/_astro/Docs.astro_astro_type_script_index_0_lang.CJOL1pPz.js"></script>
