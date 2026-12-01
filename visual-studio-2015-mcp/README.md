@@ -1,5 +1,7 @@
 # Visual Studio 2015 MCP
 
+[English](README.en.md)
+
 面向 Windows 的本地 stdio MCP 服务，提供 VS2015 构建、测试、SDK CLI、编译诊断、调试、性能采样与历史比较，以及 Windows Phone 8.1 / Windows 10 Mobile 模拟器操控。
 
 **v0.5.0** 提供 94 项工具。Win10M 14393 已验证 Portal 配对、WPR 启停及 HTTPS ETL 下载，WP8.1 已验证客体采集、下载和离线解析。`vs2015_perfview_report` 的 `appCpu` 模式按包与进程实例归因，可用匹配的原生 PDB 解析热点并报告栈覆盖。Portal 在 Stop 时固定下载候选，桥接断开时会区分排队请求和可能已执行的请求。详见 [IDE 指南](docs/ide-guide.md)、[手机模拟器指南](docs/phone-guide.md)和[手机客体性能实测](docs/mobile-performance.md)。
