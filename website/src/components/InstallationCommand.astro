@@ -1,0 +1,17 @@
+---
+import Editor from './Editor.astro';
+
+interface Props {
+  code: string;
+  filename?: string;
+  language?: string;
+  caption?: string;
+}
+const {
+  code,
+  filename = 'PowerShell 7',
+  language = 'powershell',
+  caption,
+} = Astro.props;
+---
+<Editor {code} {filename} {language} {caption} copyable />
