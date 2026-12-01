@@ -1,0 +1,64 @@
+---
+title: 安装与配置
+description: 获取服务端源码、安装生产依赖并生成当前机器的 MCP stdio 配置。
+---
+
+import { repository } from '../../lib/site';
+import { nodeMinimum, version } from '../../lib/source';
+
+## 环境要求
+
+- Windows，以及完整的 Visual Studio 2015 和项目所需的目标 SDK。
+- Node.js {nodeMinimum} 或更高版本和 PowerShell 7（`pwsh`）。
+- 如需手机模拟器，安装对应 SDK 与镜像，启用 Hyper-V，并确认当前用户可运行模拟器。详见[手机模拟器指南](./guide-phone-guide.html)。
+
+## 获取源码
+
+<a href={`${repository}/archive/refs/tags/v${version}.zip`} class="button button-primary">下载 v{version} 源码 ZIP</a>
+
+也可以使用 Git。以下命令在普通 PowerShell 7 中运行。
+
+```powershell
+git clone https://github.com/A-BenLi06/VS2015-MCP.git
+Set-Location .\VS2015-MCP\visual-studio-2015-mcp
+npm ci --omit=dev
+```
+
+使用 ZIP 时，解压并进入其中的 `visual-studio-2015-mcp` 目录，再运行 `npm ci --omit=dev`。
+
+## 配置客户端
+
+生成当前机器的配置。脚本只输出 JSON，由你将输出合并到客户端配置。
+
+```powershell
+pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1
+```
+
+支持 `mcpServers` 的客户端可使用下面的结构。路径请以脚本输出为准。其他客户端使用同样的 `command`、`args`、`env` 配置 stdio 服务器。
+
+```json
+{
+  "mcpServers": {
+    "visual-studio-2015": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": ["C:\\Projects\\VS2015-MCP\\visual-studio-2015-mcp\\src\\server.mjs"],
+      "env": {
+        "VS2015_MCP_PWSH": "C:\\Program Files\\PowerShell\\7\\pwsh.exe"
+      }
+    }
+  }
+}
+```
+
+保存后重启或重新加载客户端，然后[验证连接](./quick-start.html#验证连接)。请从普通 PowerShell 环境启动客户端，避免继承其他 VS 版本开发者命令提示符中的 `PATH`、`INCLUDE` 和 `LIB`。
+
+## 可选调试与性能工具
+
+离线 ETL 分析使用 PerfView，命令行转储与进程快照分析使用 CDB。项目提供两个获取脚本，将经过校验的工具保存在独立用户目录。
+
+```powershell
+pwsh -NoProfile -File .\scripts\Get-PerfView.ps1 -Version 4.0.0
+pwsh -NoProfile -File .\scripts\Get-WindowsDebugger.ps1
+```
+
+可用 `-PerfViewPath` 与 `-DebuggerRoot` 把工具路径传给 `Print-McpConfig.ps1`，再用 `-HistoryRoot` 指定运行记录和诊断产物目录。详见[诊断与性能](./guide-diagnostics-performance.html)及[命令行调试](./guide-debug-guide.html)。

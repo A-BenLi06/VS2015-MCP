@@ -1,0 +1,101 @@
+name: Build and deploy VS2015 MCP website
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'website/**'
+      - 'visual-studio-2015-mcp/**'
+      - 'assets/**'
+      - 'CHANGELOG.md'
+      - 'LICENSE'
+      - 'walkthrough.md'
+      - '.github/workflows/deploy-website.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'visual-studio-2015-mcp/**'
+      - 'assets/**'
+      - 'CHANGELOG.md'
+      - 'LICENSE'
+      - '.github/workflows/deploy-website.yml'
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish to the public GitHub Pages site
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: website/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.16.0'
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+      - name: Read public Pages URL
+        if: github.repository == 'A-BenLi06/VS2015-MCP'
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Install dependencies
+        run: |
+          npm ci --prefix visual-studio-2015-mcp --omit=dev
+          pnpm --dir website install --frozen-lockfile
+      - name: Check Astro and TypeScript
+        run: pnpm --dir website check
+      - name: Build static site
+        run: pnpm --dir website build
+        env:
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}
+      - name: Archive static site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/dist
+
+  deploy:
+    needs: build
+    if: >-
+      github.repository == 'A-BenLi06/VS2015-MCP' &&
+      vars.WEBSITE_PAGES_DEPLOY_ENABLED == 'true' &&
+      (
+        (github.event_name == 'push' && github.ref == 'refs/heads/codex/vs2015-mcp') ||
+        (
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+          (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+        )
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      pages: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,44 +1,49 @@
 ---
 import Site from './Site.astro';
-import { fromBase } from '../lib/site.mjs';
-import { sidebar } from '../lib/source.mjs';
+import DocumentationLinks from '../components/DocumentationLinks.astro';
+import { docsPath, fromBase } from '../lib/site';
+import type { SiteArea } from '../lib/site';
 
+interface Props {
+  title: string;
+  description?: string;
+  currentPath: string;
+  sections?: { id: string; title: string }[];
+  area?: SiteArea;
+}
 const { title, description, currentPath, sections = [], area = 'docs' } = Astro.props;
 ---
 <Site {title} {description} {area}>
   <div class="docs-shell">
     <nav class="docs-sidebar" aria-label="文档导航">
-      <details open>
-        <summary>文档导航</summary>
-        <p class="sidebar-title">使用文档</p>
-        {sidebar.map((group) => (
-          <div class="sidebar-group">
-            <p>{group.title}</p>
-            <ul>
-              {group.links.map((link) => (
-                <li><a href={fromBase(link.href)} aria-current={link.href === currentPath ? 'page' : undefined}>{link.title}</a></li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </details>
+      <p class="sidebar-title">开发者文档</p>
+      <DocumentationLinks {currentPath} />
     </nav>
+    <details class="docs-mobile-sidebar">
+      <summary>文档目录</summary>
+      <nav aria-label="文档导航"><DocumentationLinks {currentPath} /></nav>
+    </details>
     <main id="main-content" class="doc-main">
       <header class="doc-heading">
-        <h1>{title}</h1>
+        {currentPath !== docsPath && <a class="doc-breadcrumb" href={fromBase(docsPath)}>使用文档</a>}
+        <h1 data-metro-enter>{title}</h1>
         {description && <p>{description}</p>}
       </header>
+      {sections.length > 0 && <details class="doc-inline-outline">
+        <summary>本页内容</summary>
+        <ul>{sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
+      </details>}
       <slot />
     </main>
     <aside class="doc-outline">
-      {sections.length > 0 && <nav aria-label="本页目录">
-        <p>本页目录</p>
+      {sections.length > 0 && <nav aria-label="本页内容">
+        <p>本页内容</p>
         <ul>{sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
       </nav>}
     </aside>
   </div>
 </Site>
 <script>
-  import { enhanceDocs } from '../lib/enhancements.mjs';
-  enhanceDocs();
+  import { enhanceCode } from '../lib/copy';
+  enhanceCode();
 </script>

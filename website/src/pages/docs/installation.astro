@@ -1,0 +1,8 @@
+---
+import MdxArticle from '../../components/MdxArticle.astro';
+import Article, { frontmatter, getHeadings } from '../../content/docs/installation.mdx';
+import { installPath } from '../../lib/site';
+---
+<MdxArticle title={frontmatter.title} description={frontmatter.description} headings={getHeadings()} currentPath={installPath}>
+  <Article />
+</MdxArticle>

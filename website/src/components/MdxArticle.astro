@@ -1,0 +1,16 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Docs from '../layouts/Docs.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  headings: MarkdownHeading[];
+  currentPath: string;
+}
+const { title, description, headings, currentPath } = Astro.props;
+const sections = headings.filter(({ depth }) => depth === 2).map(({ slug, text }) => ({ id: slug, title: text }));
+---
+<Docs {title} {description} {currentPath} {sections}>
+  <article class="prose"><slot /></article>
+</Docs>

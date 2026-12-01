@@ -1,74 +1,36 @@
 ---
-import Icon from '../components/Icon.astro';
+import Editor from '../components/Editor.astro';
+import MetroTiles from '../components/MetroTiles.astro';
 import Site from '../layouts/Site.astro';
-import { docsPath, fromBase, guidePath, repository } from '../lib/site.mjs';
-import { nodeMinimum, version } from '../lib/source.mjs';
+import { docsPath, featuresPath, fromBase, productName, repository } from '../lib/site';
+import { version } from '../lib/source';
 
-const description = '用 MCP 客户端调用本地 VS2015 工具，完成构建、调试、部署和性能分析。';
-const requirements = [
-  { icon: 'code', title: `Node.js ${nodeMinimum}+`, text: '运行 MCP 服务的 JavaScript 环境' },
-  { icon: 'terminal', title: 'PowerShell 7', text: '调用本机 VS2015 和 SDK 工具链' },
-  { icon: 'layers', title: '本地 stdio', text: '用标准输入和输出连接 MCP 客户端' },
-];
-const features = [
-  { icon: 'monitor', title: '构建与调试', text: '用 MSBuild 14 构建和测试项目，读取结构化诊断，或连接正在运行的 VS2015 开启调试。', href: guidePath('cli-guide') },
-  { icon: 'boxes', title: '部署与设备', text: '管理 Windows Phone 8.1 和 Windows 10 Mobile 模拟器，部署应用并获取设备截图。', href: guidePath('phone-guide') },
-  { icon: 'pulse', title: '诊断与性能', text: '采集 CPU 和内存数据、对照历史运行结果，并用 PerfView 离线分析 ETL。', href: guidePath('diagnostics-performance') },
-];
+const description = '用 MCP 客户端调用本地 Visual Studio 2015 工具，完成构建、调试、部署与性能分析。';
+const discovery = JSON.stringify({
+  capabilities: {
+    developerEnvironment: true,
+  },
+  tools: {
+    msbuild: { version: '14.0.25420.1' },
+  },
+}, null, 2);
 ---
 <Site area="home" description={description}>
-  <main id="main-content">
-    <section class="hero">
-      <div class="shell hero-layout">
-        <div class="hero-copy">
-          <h1>VS2015 MCP <span>连接 Visual Studio 2015</span></h1>
-          <p>{description}</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href={fromBase(docsPath)}>快速开始</a>
-            <a class="button button-outline" href={repository}>查看源码</a>
-          </div>
-        </div>
-        <div class="hero-figure">
-          <figure class="terminal">
-            <figcaption class="terminal-bar">
-              <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>MCP · stdio</span>
-              <span class="terminal-label">调用示例</span>
-            </figcaption>
-            <div class="terminal-body">
-              <div class="terminal-call">› <strong>vs2015_discover</strong></div>
-              <div class="terminal-log">在本机发现 Visual Studio 2015 工具链</div>
-              <div class="terminal-checks">✓ Visual Studio 2015 Update 3<br />✓ MSBuild 14.0</div>
-              <pre aria-label="返回字段节选"><code>{'{'}<br />&nbsp; <span>"capabilities"</span>: {'{'}<br />&nbsp;&nbsp;&nbsp; <span>"developerEnvironment"</span>: <em>true</em><br />&nbsp; {'}'}<br />{'}'}</code></pre>
-              <div class="terminal-prompt" aria-hidden="true">› <span></span></div>
-            </div>
-          </figure>
+  <main id="main-content" class="shell hub">
+    <section class="hub-hero">
+      <div class="hub-copy">
+        <h1 data-metro-enter>{productName}<span>连接 Visual Studio 2015</span></h1>
+        <p>{description}支持 Windows Phone 8.1 与 Windows 10 Mobile 模拟器。</p>
+        <div class="hub-actions">
+          <a class="button button-primary" href={fromBase(docsPath)}>快速开始</a>
+          <a class="button button-secondary" href={`${repository}/archive/refs/tags/v${version}.zip`}>下载源码</a>
         </div>
       </div>
+      <Editor code={discovery} filename="discover.json" language="json" caption="vs2015_discover 返回节选" preview />
     </section>
-    <section aria-label="运行环境" class="environment">
-      <div class="shell columns">
-        {requirements.map(({ icon, title, text }) => (
-          <div class="column environment-item">
-            <Icon name={icon} size={34} />
-            <div><strong>{title}</strong><p>{text}</p></div>
-          </div>
-        ))}
-      </div>
-    </section>
-    <section class="shell features">
-      <div class="section-heading">
-        <h2>覆盖日常开发流程</h2>
-        <a href={`${repository}/releases/tag/v${version}`}>v{version} 发布说明</a>
-      </div>
-      <div class="columns">
-        {features.map(({ icon, title, text, href }) => (
-          <div class="column feature">
-            <Icon name={icon} size={40} />
-            <div><h3><a href={fromBase(href)}>{title}</a></h3><p>{text}</p></div>
-          </div>
-        ))}
-      </div>
+    <section class="hub-features" aria-labelledby="features">
+      <div class="section-heading"><h2 id="features">功能</h2><a href={fromBase(featuresPath)}>查看全部能力</a></div>
+      <MetroTiles />
     </section>
   </main>
 </Site>

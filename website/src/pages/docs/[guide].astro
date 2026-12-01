@@ -1,8 +1,8 @@
 ---
 import DocArticle from '../../components/DocArticle.astro';
-import { guides, guidePath } from '../../lib/site.mjs';
-import { guideSource } from '../../lib/source.mjs';
-import { renderGuide } from '../../lib/markdown.mjs';
+import { guides, guidePath } from '../../lib/site';
+import { guideSource } from '../../lib/source';
+import { renderGuide } from '../../lib/markdown';
 
 export function getStaticPaths() {
   return guides.map(({ slug }) => ({ params: { guide: `guide-${slug}` }, props: { slug } }));
@@ -10,7 +10,7 @@ export function getStaticPaths() {
 
 const { slug } = Astro.props;
 const { markdown, documentUrl } = guideSource(slug);
-const doc = renderGuide(markdown, { documentUrl, guideIds: guides.map(({ slug }) => slug) });
-doc.description = `通过 VS2015 MCP 使用${guides.find((guide) => guide.slug === slug).title}的专题指南。`;
+const rendered = await renderGuide(markdown, { documentUrl, guideIds: guides.map(({ slug }) => slug) });
+const doc = { ...rendered, description: `通过 VS2015 MCP 使用${guides.find((guide) => guide.slug === slug)?.title ?? rendered.title}的专题指南。` };
 ---
 <DocArticle {doc} {documentUrl} currentPath={guidePath(slug)} />

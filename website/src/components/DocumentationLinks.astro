@@ -1,0 +1,15 @@
+---
+import { fromBase, sidebar } from '../lib/site';
+interface Props { currentPath: string }
+const { currentPath } = Astro.props;
+---
+{sidebar.map((group) => (
+  <div class="sidebar-group">
+    <p>{group.title}</p>
+    <ul>
+      {group.links.map((link) => (
+        <li><a href={fromBase(link.href)} aria-current={link.href === currentPath ? 'page' : undefined}>{link.title}</a></li>
+      ))}
+    </ul>
+  </div>
+))}

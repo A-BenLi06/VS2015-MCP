@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+import { features } from '../lib/features';
+import { fromBase } from '../lib/site';
+---
+<div class="metro-tiles">
+  {features.map((feature) => (
+    <a class:list={['metro-tile', `tile-${feature.tone}`]} href={fromBase(feature.href)}>
+      <Icon name={feature.icon} size={56} />
+      <h3>{feature.title}</h3>
+      <p>{feature.summary}</p>
+    </a>
+  ))}
+</div>

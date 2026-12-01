@@ -1,0 +1,42 @@
+---
+title: 快速开始
+description: 从 Windows 上的本地工具链发现开始，检查解决方案配置并预览第一次构建。
+---
+
+import { nodeMinimum } from '../../lib/source';
+
+## 准备环境
+
+准备 Windows、完整的 Visual Studio 2015 与项目需要的 SDK，以及 Node.js {nodeMinimum} 或更高版本和 PowerShell 7。项目已在 Windows 10 22H2 与 Visual Studio 2015 Update 3 上验证。手机开发还需要对应的 SDK 和模拟器环境。
+
+首次使用时，按[安装与配置](./installation.html)获取源码、生成配置并将服务接入 MCP 客户端。各功能的额外依赖见[兼容性](./compatibility.html)。
+
+## 验证连接
+
+打开已配置的 `visual-studio-2015` 服务，调用 [`vs2015_discover`](./tool/vs2015_discover.html) 并传入空对象 `{}`。检查 `capabilities.developerEnvironment`、`tools.msbuild.version`、工具路径与缺失组件。MSBuild 14 的版本号以 `14.` 开头。
+
+## 检查解决方案
+
+调用 [`vs2015_inspect_solution`](./tool/vs2015_inspect_solution.html)，把路径改成实际解决方案，再查看返回的配置和平台。
+
+```json
+{
+  "path": "C:\\Projects\\Example\\Example.sln"
+}
+```
+
+## 预览第一次构建
+
+使用 [`vs2015_msbuild`](./tool/vs2015_msbuild.html)。示例中的 `Debug` 与 `Any CPU` 请替换成解决方案中存在的值。`dryRun` 会解析本地工具链并返回计划。
+
+```json
+{
+  "path": "C:\\Projects\\Example\\Example.sln",
+  "targets": ["Build"],
+  "properties": { "Configuration": "Debug", "Platform": "Any CPU" },
+  "verbosity": "minimal",
+  "dryRun": true
+}
+```
+
+核对计划后，将 `dryRun` 改为 `false` 执行构建并检查退出状态。更多示例见[命令行构建指南](./guide-cli-guide.html)。

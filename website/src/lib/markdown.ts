@@ -1,8 +1,9 @@
-import MarkdownIt from 'markdown-it';
+import MarkdownIt, { type Token } from 'markdown-it';
+import { highlight } from './editor';
 
 const parser = new MarkdownIt({ html: false });
 
-function headingText(tokens) {
+function headingText(tokens: Token[]): string {
   return tokens.map((token) => {
     if (token.type === 'text' || token.type === 'code_inline') return token.content;
     if (token.type === 'softbreak' || token.type === 'hardbreak') return ' ';
@@ -10,7 +11,7 @@ function headingText(tokens) {
   }).join('');
 }
 
-function headingId(title, usedIds) {
+function headingId(title: string, usedIds: Set<string>) {
   const base = title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-');
   let id = base || 'section';
   for (let suffix = 1; usedIds.has(id); suffix += 1) {
@@ -20,7 +21,7 @@ function headingId(title, usedIds) {
   return id;
 }
 
-function rewriteDestinations(tokens, documentUrl, guideIds) {
+function rewriteDestinations(tokens: Token[], documentUrl: URL, guideIds: string[]) {
   const guideDirectory = new URL('.', documentUrl).href;
   const guidePaths = new Map(guideIds.map((id) => [
     new URL(`${id}.md`, guideDirectory).pathname,
@@ -30,8 +31,9 @@ function rewriteDestinations(tokens, documentUrl, guideIds) {
   for (const token of tokens) {
     for (const child of token.children ?? []) {
       const attribute = child.type === 'link_open' ? 'href' : child.type === 'image' ? 'src' : null;
-      const destination = attribute && child.attrGet(attribute);
-      if (!destination || /^(?:#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(destination)) continue;
+      if (!attribute) continue;
+      const destination = child.attrGet(attribute);
+      if (typeof destination !== 'string' || !destination || /^(?:#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(destination)) continue;
 
       const url = new URL(destination, documentUrl);
       const localGuide = url.origin === documentUrl.origin && guidePaths.get(url.pathname);
@@ -44,22 +46,33 @@ function rewriteDestinations(tokens, documentUrl, guideIds) {
   }
 }
 
-export function renderGuide(markdown, { documentUrl, guideIds }) {
+const renderFence = parser.renderer.rules.fence;
+const highlightedFences = new WeakMap<Token, string>();
+parser.renderer.rules.fence = (tokens, index, options, env, self) =>
+  highlightedFences.get(tokens[index]) ?? renderFence?.(tokens, index, options, env, self) ?? '';
+
+interface GuideOptions { documentUrl: string; guideIds: string[] }
+
+export async function renderGuide(markdown: string, { documentUrl, guideIds }: GuideOptions) {
   const sourceUrl = new URL(documentUrl);
   const environment = {};
   const tokens = parser.parse(markdown, environment);
   rewriteDestinations(tokens, sourceUrl, guideIds);
+  await Promise.all(tokens.filter((token) => token.type === 'fence').map(async (token) => {
+    const html = await highlight(token.content.replace(/\n$/u, ''), token.info.split(/\s+/u)[0]);
+    highlightedFences.set(token, html);
+  }));
 
-  const usedIds = new Set();
-  const blocks = [{ start: 0 }];
+  const usedIds = new Set<string>();
+  const blocks: { start: number; end?: number; id?: string; title?: string }[] = [{ start: 0 }];
   let title;
 
   for (const [index, token] of tokens.entries()) {
     if (token.type !== 'heading_open') continue;
 
-    const text = headingText(tokens[index + 1].children);
+    const text = headingText(tokens[index + 1].children ?? []);
     const id = headingId(text, usedIds);
-    const previous = blocks.at(-1);
+    const previous = blocks[blocks.length - 1];
     if (token.level === 0 && token.tag === 'h1' && title === undefined) {
       title = text;
       previous.end = index;
@@ -78,7 +91,7 @@ export function renderGuide(markdown, { documentUrl, guideIds }) {
   const intro = [];
   for (const block of blocks) {
     const body = parser.renderer.render(tokens.slice(block.start, block.end), parser.options, environment);
-    if (block.id) sections.push({ id: block.id, title: block.title, body });
+    if (block.id && block.title) sections.push({ id: block.id, title: block.title, body });
     else intro.push(body);
   }
 

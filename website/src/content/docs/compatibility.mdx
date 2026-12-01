@@ -1,0 +1,28 @@
+---
+title: 兼容性
+description: Visual Studio、宿主系统、SDK 和可选组件的已验证范围。
+---
+
+import { nodeMinimum } from '../../lib/source';
+
+## 环境矩阵
+
+<div class="table-scroll compatibility-matrix" role="region" aria-label="兼容性矩阵" tabIndex={0}>
+
+| 能力 | 运行条件 | 已验证范围与限制 |
+| --- | --- | --- |
+| MCP 服务 | Windows、Node.js {nodeMinimum}+、PowerShell 7 | 服务运行在 Windows。本机通过 stdio 访问 |
+| 构建与 IDE | 完整的 Visual Studio 2015 及项目所需 SDK | Windows 10 22H2、VS2015 Update 3 和 MSBuild 14。安装发现目前覆盖完整 Visual Studio 安装 |
+| 调试与离线 ETL | Windows Debuggers、PerfView；部分热点模式需要本地 PDB | CDB 命令行诊断与 PerfView 离线报告已有验证。管理员 VSPerf 实时采集尚未在本机验证 |
+| 手机模拟器 | 对应 SDK 和镜像、Hyper-V、32 位 Windows PowerShell 5.1 | Windows Phone 8.1 和 Windows 10 Mobile 14393 已验证构建、部署、输入和截图 |
+| 手机 WPR | WP8.1 的 CoreCon developer agent；Win10M 的开发者模式和 Device Portal | WP8.1 客体 ETL 及 Win10M 14393 HTTPS 采集下载已有验证。手机托管堆与 CLR/JIT 覆盖仍待验证 |
+
+</div>
+
+## 检查当前机器
+
+用 [`vs2015_discover`](./tool/vs2015_discover.html) 确认 VS 安装、MSBuild 和 SDK 组件。用 [`phone_discover`](./tool/phone_discover.html) 检查 XDE、部署工具及运行中的模拟器。详细依赖见[安装与配置](./installation.html)。
+
+## 官网浏览器
+
+基础网页、指南和源码下载可直接使用 HTML。手机 Pivot、动画、主题切换、筛选及复制会按浏览器可用能力增强。面向 Windows 8.1 的浏览器可优先使用 Firefox 115 ESR；Chrome 与 Edge 在该系统上的最后一个主版本为 109。官网的浏览器兼容范围与 MCP 服务运行环境各自独立。

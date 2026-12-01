@@ -501,3 +501,5 @@ New-Wp81Fixture 增加显式 XamlAutomation 开关，生成 EditableValue TextBo
 ## 2026-12-01T19:47:58+08:00 — 新增 VS2015 MCP Astro 官网。首页沿用项目 Logo，使用文档包含安装、连接验证、首次构建、常见问题与六份专题指南。构建从现有 Markdown 读取指南和工具说明，并从服务端包元数据读取版本和 Node.js 要求。工具参考支持按名称和用途筛选，代码块支持复制。GitHub Pages 用项目子路径部署，发布产物独立归档。已验证 10 个静态页面的站内链接和锚点、3 个 JSON 示例，以及官网 94 项工具与本机 MCP stdio 清单完全一致。浏览器验证首页跳转、复制反馈、筛选与手机导航。
 
 ## 2026-12-01T19:51:31+08:00 — 上线 VS2015 MCP 官网。将 d777441 构建的静态站发布到独立 gh-pages 分支 f04a006，GitHub Pages 构建成功并启用 HTTPS。仓库主页链接指向公开站点。已在线验证首页、快速开始、工具参考、手机模拟器指南、Logo、代码复制和手机端导航，也已部署仅站点所有者可访问的 Sites 预览。
+
+## 2026-12-01T20:30:31+08:00 — 按规划重做 VS2015 MCP 官网。Astro 静态输出搭配 React 岛屿、TypeScript、MDX、pnpm 和 Shiki；以 Metroweb 原版 Pivot、AppBar、Tilt、Turnstile、Continuum 和 Feather 实现手机交互，桌面采用独立的 Hub、磁贴及命令栏扩展。使用 #68217A，加入深浅主题、编辑器行号和许可说明。安装、架构、兼容性、更新日志均可静态访问；构建期通过本地 MCP tools/list 生成 94 个带参数及原始 Schema 的详情页。冻结锁文件安装、Astro 类型检查、110 页构建、5935 项站内链接和资源检查、三个 JSON 示例与 actionlint 均通过。浏览器验证桌面主题和复制、390px Pivot 与 AppBar、筛选与分支参数、禁用脚本的手机导航和安装下载入口。加入分支受限的 GitHub Pages Actions 工作流。

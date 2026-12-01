@@ -1,6 +1,8 @@
 ---
-import DocArticle from '../../components/DocArticle.astro';
-import { quickStart } from '../../lib/content.mjs';
-import { docsPath } from '../../lib/site.mjs';
+import MdxArticle from '../../components/MdxArticle.astro';
+import Article, { frontmatter, getHeadings } from '../../content/docs/quick-start.mdx';
+import { docsPath } from '../../lib/site';
 ---
-<DocArticle doc={quickStart} currentPath={docsPath} />
+<MdxArticle title={frontmatter.title} description={frontmatter.description} headings={getHeadings()} currentPath={docsPath}>
+  <Article />
+</MdxArticle>

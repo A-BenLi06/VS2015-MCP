@@ -1,6 +1,11 @@
 ---
 import Docs from '../layouts/Docs.astro';
 
+interface Props {
+  doc: { title: string; description?: string; intro: string; sections: { id: string; title: string; body: string }[] };
+  currentPath: string;
+  documentUrl?: string;
+}
 const { doc, currentPath, documentUrl } = Astro.props;
 ---
 <Docs title={doc.title} description={doc.description} {currentPath} sections={doc.sections}>

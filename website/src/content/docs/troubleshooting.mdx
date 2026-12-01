@@ -1,0 +1,26 @@
+---
+title: 常见问题
+description: 排查客户端连接、工具链发现、构建超时、IDE 和手机模拟器问题。
+---
+
+## 客户端无法启动服务
+
+确认 `node.exe`、`pwsh.exe` 与 `src/server.mjs` 存在，并使用配置脚本输出的绝对路径。源码位置变化时重新生成配置。找不到模块时，在服务目录运行 `npm ci --omit=dev`。
+
+在终端手动运行 `npm start` 时，服务会等待标准输入。客户端应直接启动 Node.js，避免包管理器日志进到协议标准输出。
+
+## 找不到 VS2015 或目标 SDK
+
+调用 [`vs2015_discover`](./tool/vs2015_discover.html) 检查工具版本、路径和缺失组件。安装到自定义位置时，用 `Print-McpConfig.ps1 -VsRoot` 或请求参数 `vsRoot` 提供路径。启动客户端前使用普通 PowerShell，排除其他开发环境变量的影响。
+
+## 构建超时、报错或输出被截断
+
+`setupTimeoutMs` 默认允许 60 秒初始化开发环境，`timeoutMs` 默认允许工具执行 120 秒。按失败阶段调整对应的时限，并给 MCP 客户端请求预留初始化和执行时间。
+
+检查退出码、`timedOut` 和 `truncated`。可让原生工具写入完整日志，或用 [`vs2015_build_diagnostics`](./tool/vs2015_build_diagnostics.html) 采集结构化错误、警告和目标耗时。
+
+## IDE 或手机会话中断
+
+IDE 返回 `operationMayContinue` 时，重新发现并连接进程，再检查构建或调试状态。详见 [IDE 自动化指南](./guide-ide-guide.html)。
+
+模拟器启动请求超时后，先用 [`phone_status`](./tool/phone_status.html) 查看 XDE 身份与 `shellReady`、`toolsReady`，再决定是否重试。模拟器重启后刷新进程身份，以最新截图确认输入结果。

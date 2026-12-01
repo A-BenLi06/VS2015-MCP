@@ -1,0 +1,21 @@
+---
+import ToolFilter from './ToolFilter';
+import { toolPath, type ReferenceTool } from '../lib/catalog';
+import { fromBase } from '../lib/site';
+
+interface Props { tools: ReferenceTool[] }
+const { tools } = Astro.props;
+const listId = 'tool-directory';
+---
+<div class="tool-directory">
+  <ToolFilter listId={listId} total={tools.length} client:idle />
+  <ul class="tool-card-list" id={listId}>
+    {tools.map((tool) => (
+      <li class="tool-card" id={tool.name}
+          data-tool-search={`${tool.name} ${tool.summary} ${tool.description}`}>
+        <h2><a href={fromBase(toolPath(tool.name))}><code>{tool.name}</code></a></h2>
+        <p lang={tool.summary === tool.description ? 'en' : undefined}>{tool.summary}</p>
+      </li>
+    ))}
+  </ul>
+</div>

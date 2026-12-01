@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import { highlight } from '../lib/editor';
+
+interface Props {
+  code: string;
+  filename: string;
+  language: string;
+  caption?: string;
+  preview?: boolean;
+}
+const { code, filename, language, caption, preview } = Astro.props;
+const output = await highlight(code, language);
+---
+<figure class:list={['editor', { 'ide-preview': preview }]} data-editor>
+  <figcaption class="editor-title"><Icon name="document" size={18} /><span>{filename}</span>{caption && <small>{caption}</small>}</figcaption>
+  <Fragment set:html={output} />
+</figure>

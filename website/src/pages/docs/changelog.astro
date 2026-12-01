@@ -1,0 +1,10 @@
+---
+import DocArticle from '../../components/DocArticle.astro';
+import { changelogPath, guides } from '../../lib/site';
+import { guideSource } from '../../lib/source';
+import { renderGuide } from '../../lib/markdown';
+const { markdown, documentUrl } = guideSource('changelog');
+const doc = await renderGuide(markdown, { documentUrl, guideIds: guides.map((guide) => guide.slug) });
+doc.title = '更新日志';
+---
+<DocArticle {doc} {documentUrl} currentPath={changelogPath} />

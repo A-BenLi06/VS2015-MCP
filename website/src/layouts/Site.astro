@@ -1,11 +1,37 @@
 ---
 import logo from '../../../assets/logo.png';
-import { fromBase, navigation, productName, repository } from '../lib/site.mjs';
+import 'metroweb/tokens.css';
+import 'metroweb/fonts.css';
+import 'metroweb/components.css';
 import '../styles/site.css';
+import '../styles/desktop.css';
+import '../styles/phone.css';
+import Icon from '../components/Icon.astro';
+import PhoneNavigation from '../components/PhoneNavigation';
+import ThemeSwitch from '../components/ThemeSwitch';
+import { docsPath, featuresPath, fromBase, installPath, navigation, productName, projectLinks, repository, toolsPath } from '../lib/site';
+import type { SiteArea } from '../lib/site';
 
+interface Props {
+  title?: string;
+  description?: string;
+  area?: SiteArea;
+}
 const { title, description, area = 'docs' } = Astro.props;
 const pageTitle = title ? `${title} · ${productName}` : `${productName} · 连接 Visual Studio 2015`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const activePath = Astro.url.pathname;
+const phoneGroups = [
+  { key: 'home', label: '概览', links: [{ label: '首页', href: fromBase() }, { label: '快速开始', href: fromBase(docsPath) }] },
+  { key: 'features', label: '功能', links: [{ label: '核心能力', href: fromBase(featuresPath) }, ...projectLinks.slice(0, 2).map(({ title, href }) => ({ label: title, href: fromBase(href) }))] },
+  { key: 'docs', label: '文档', links: [
+    { label: '使用文档', href: fromBase(docsPath) },
+    { label: '安装与配置', href: fromBase(installPath) },
+    { label: '工具参考', href: fromBase(toolsPath) },
+    { label: '更新日志', href: fromBase(projectLinks[2].href) },
+  ] },
+].map((group) => ({ ...group, links: group.links.map((link) => ({ ...link, current: link.href === activePath })) }));
+const commands = { docs: fromBase(docsPath), tools: fromBase(toolsPath), github: repository };
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -14,38 +40,60 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f4f0ff" />
+    <meta name="theme-color" content="#68217a" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/png" href={logo.src} />
+    <script is:inline>
+      (function () {
+        var choice;
+        try { choice = window.localStorage.getItem('vs2015-mcp-theme'); } catch (_) {}
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', choice === 'dark' || choice === 'light' ? choice : dark ? 'dark' : 'light');
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳转到内容</a>
-    <header class="site-header">
-      <div class:list={['header-inner', { 'wide-header': area !== 'home' }]}>
-        <a class="brand" href={fromBase()}>
-          <img src={logo.src} width="36" height="36" alt="" />
-          <span>{productName}</span>
-        </a>
-        <nav class="site-nav" aria-label="主导航">
+    <header class="desktop-nav">
+      <div class="shell product-nav">
+        <a class="brand" href={fromBase()}><img src={logo.src} width="34" height="34" alt="" />{productName}</a>
+        <nav aria-label="主导航">
           {navigation.map((link) => (
             <a href={fromBase(link.href)} aria-current={link.area === area ? 'page' : undefined}>{link.title}</a>
           ))}
-          <a class="github-link" href={repository}>GitHub</a>
         </nav>
+        <div class="nav-actions">
+          <a href={repository}>GitHub</a>
+          <ThemeSwitch client:media="(min-width: 721px)" />
+        </div>
       </div>
     </header>
+    <header class="metro-phone-shell">
+      <div class="metro-phone-fallback">
+        <a class="brand" href={fromBase()}><img src={logo.src} width="30" height="30" alt="" />{productName}</a>
+        <nav aria-label="站点导航">{navigation.map((link) => <a href={fromBase(link.href)} aria-current={link.area === area ? 'page' : undefined}>{link.title}</a>)}</nav>
+        <div class="phone-fallback-commands" aria-label="手机命令栏">
+          <a href={commands.docs}><Icon name="document" size={20} />文档</a>
+          <a href={commands.tools}><Icon name="terminal" size={20} />工具</a>
+          <a href={commands.github}>GitHub</a>
+        </div>
+      </div>
+      <PhoneNavigation client:media="(max-width: 720px)" groups={phoneGroups}
+        selected={area === 'tools' ? 'docs' : area} appBar={commands} title={productName} />
+    </header>
     <slot />
-    <footer class="site-footer">
-      <div class="shell footer-inner">
-        <a class="brand" href={fromBase()}>
-          <img src={logo.src} width="26" height="26" alt="" />
-          <span>{productName}</span>
-        </a>
-        <a href={repository}>GitHub</a>
+    <footer class="shell site-footer">
+      <nav class="desktop-appbar" aria-label="项目命令栏">
+        {projectLinks.map(({ title, href, icon }) => <a href={fromBase(href)}><Icon name={icon} size={23} />{title}</a>)}
+        <a href={repository}><Icon name="code" size={23} />GitHub</a>
+      </nav>
+      <div class="footer-inner">
+        <span>{productName} · 开源 MCP 服务</span>
         <a href={`${repository}/blob/main/LICENSE`}>MIT 许可证</a>
+        <a href={fromBase('docs/licenses.html')}>第三方声明</a>
       </div>
     </footer>
   </body>

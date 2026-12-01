@@ -1,5 +1,8 @@
 ---
-import DocArticle from '../../components/DocArticle.astro';
-import { troubleshooting } from '../../lib/content.mjs';
+import MdxArticle from '../../components/MdxArticle.astro';
+import Article, { frontmatter, getHeadings } from '../../content/docs/troubleshooting.mdx';
+import { troubleshootingPath } from '../../lib/site';
 ---
-<DocArticle doc={troubleshooting} currentPath="docs/troubleshooting.html" />
+<MdxArticle title={frontmatter.title} description={frontmatter.description} headings={getHeadings()} currentPath={troubleshootingPath}>
+  <Article />
+</MdxArticle>

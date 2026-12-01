@@ -1,0 +1,17 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { fromBase } from '../../lib/site';
+const entries = [
+  { title: 'Metroweb · MIT', path: 'metroweb/LICENSE' },
+  { title: 'Metroweb 第三方声明及 Windows Phone Toolkit · Ms-PL', path: 'metroweb/THIRD-PARTY-NOTICES.md' },
+  { title: 'Metroweb Sans 字体 / Selawik · SIL OFL 1.1', path: 'metroweb/fonts/SELAWIK-LICENSE.txt' },
+  { title: 'Phosphor 图标 · MIT', path: 'metroweb/src/icons/LICENSE-phosphor.txt' },
+  { title: 'Astro · MIT', path: 'astro/LICENSE' },
+  { title: 'React 和 React DOM · MIT', path: 'react/LICENSE' },
+];
+---
+<Docs title="第三方声明" description="官网所分发的组件、字体与图标许可。" currentPath="docs/licenses.html">
+  <article class="prose">
+    <ul>{entries.map(({ title, path }) => <li><a href={fromBase(`licenses/${path}`)}>{title}</a></li>)}</ul>
+  </article>
+</Docs>
