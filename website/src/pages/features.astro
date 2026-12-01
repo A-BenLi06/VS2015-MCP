@@ -1,18 +1,27 @@
 ---
 import Site from '../layouts/Site.astro';
 import MetroTiles from '../components/MetroTiles.astro';
+import { getCatalog, summarizeCategories } from '../lib/catalog';
 import { features } from '../lib/features';
 import { fromBase, toolsPath } from '../lib/site';
+
+const { tools } = await getCatalog();
+const categories = summarizeCategories(tools);
+const counts = Object.fromEntries(categories.map((cat) => [cat.id, cat.count]));
 ---
 <Site title="功能" description="了解 VS2015 MCP 的构建、IDE、设备和性能能力。" area="features">
   <main id="main-content" class="shell content-page">
     <h1 data-metro-enter>功能</h1>
-    <MetroTiles />
+    <MetroTiles {counts} showUtilityTiles={false} totalTools={tools.length} />
     <div class="feature-details">
-      {features.map(({ title, href, detail }) => (
-        <section><h2>{title}</h2><p>{detail}</p><a href={fromBase(href)}>阅读使用指南</a></section>
+      {features.map(({ title, tone, tag, href, detail }) => (
+        <section class:list={['feature-detail-card', `tone-${tone}`]}>
+          <h2>{title}</h2>
+          <p>{detail}</p>
+          <a href={fromBase(href)}>阅读 {tag} 使用指南 ›</a>
+        </section>
       ))}
     </div>
-    <a class="button button-primary" href={fromBase(toolsPath)}>打开 MCP 工具参考</a>
+    <a class="button button-primary" href={fromBase(toolsPath)}>打开 MCP 工具参考（{tools.length} 项）</a>
   </main>
 </Site>

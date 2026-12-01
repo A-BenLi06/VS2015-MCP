@@ -28,11 +28,113 @@ export type JsonSchema = {
   additionalProperties?: boolean | JsonSchema;
 };
 
+export type ToolCategoryId = 'build' | 'ide' | 'debug' | 'diagnostics' | 'phone';
+
+export interface ToolCategoryMeta {
+  id: ToolCategoryId;
+  label: string;
+  description: string;
+  tone: 'accent' | 'slate' | 'indigo' | 'teal' | 'blue';
+}
+
+export const toolCategories: ToolCategoryMeta[] = [
+  {
+    id: 'build',
+    label: '构建与 CLI',
+    description: 'MSBuild 14、devenv、VSTest/MSTest 与原生工具链发现及调用。',
+    tone: 'accent',
+  },
+  {
+    id: 'ide',
+    label: 'IDE 自动化',
+    description: '连接运行中的 VS2015 实例，操作解决方案、文档缓冲、断点与 XAML 树。',
+    tone: 'slate',
+  },
+  {
+    id: 'debug',
+    label: '命令行调试',
+    description: 'CDB 转储分析、非暂停进程快照、SOS 托管堆与交互式调试启动。',
+    tone: 'indigo',
+  },
+  {
+    id: 'diagnostics',
+    label: '诊断与性能',
+    description: '结构化 MSBuild 诊断、CPU/内存/GC 采样、PerfView 离线报告与历史比较。',
+    tone: 'teal',
+  },
+  {
+    id: 'phone',
+    label: '手机模拟器与会话',
+    description: 'WP8.1 与 Win10 Mobile 模拟器控制、应用部署、XAML/输入及客体 WPR。',
+    tone: 'blue',
+  },
+];
+
+const categoryLookup = new Map(toolCategories.map((item) => [item.id, item]));
+
+export function categorizeTool(name: string): ToolCategoryMeta {
+  let id: ToolCategoryId = 'build';
+  if (name.startsWith('phone_')) {
+    id = 'phone';
+  } else if (name.startsWith('vs2015_debug_')) {
+    id = 'debug';
+  } else if (
+    name === 'vs2015_processes' ||
+    name === 'vs2015_record_action' ||
+    name === 'vs2015_build_diagnostics' ||
+    name === 'vs2015_diagnostics_read' ||
+    name.startsWith('vs2015_profile_') ||
+    name.startsWith('vs2015_profiler_') ||
+    name.startsWith('vs2015_trace_') ||
+    name.startsWith('vs2015_perfview_') ||
+    name.startsWith('vs2015_report_') ||
+    name.startsWith('vs2015_hotspots_') ||
+    name.startsWith('vs2015_history_')
+  ) {
+    id = 'diagnostics';
+  } else if (
+    name === 'vs2015_instances' ||
+    name === 'vs2015_attach' ||
+    name === 'vs2015_detach' ||
+    name === 'vs2015_open_solution' ||
+    name === 'vs2015_documents' ||
+    name.startsWith('vs2015_solution_') ||
+    name.startsWith('vs2015_project_') ||
+    name.startsWith('vs2015_build_') ||
+    name.startsWith('vs2015_ide_') ||
+    name.startsWith('vs2015_document_')
+  ) {
+    id = 'ide';
+  }
+  return categoryLookup.get(id)!;
+}
+
+function countSchemaParams(schema: JsonSchema): { paramCount: number; requiredCount: number } {
+  const variants = schema.oneOf ?? schema.anyOf;
+  if (!variants?.length) {
+    return {
+      paramCount: Object.keys(schema.properties ?? {}).length,
+      requiredCount: schema.required?.length ?? 0,
+    };
+  }
+  const params = new Set<string>();
+  const required = new Set<string>();
+  for (const variant of variants) {
+    for (const key of Object.keys(variant.properties ?? {})) params.add(key);
+    for (const req of variant.required ?? []) required.add(req);
+  }
+  return { paramCount: params.size, requiredCount: required.size };
+}
+
 export type ReferenceTool = {
   name: string;
   description: string;
   summary: string;
   inputSchema: JsonSchema;
+  category: ToolCategoryId;
+  categoryLabel: string;
+  paramCount: number;
+  requiredCount: number;
 };
 
 type Catalog = {
@@ -49,6 +151,16 @@ export function toolPath(name: string) {
 export function getCatalog() {
   catalog ??= readCatalog();
   return catalog;
+}
+
+export function summarizeCategories(tools: ReferenceTool[]) {
+  const counts = new Map<ToolCategoryId, number>();
+  for (const category of toolCategories) counts.set(category.id, 0);
+  for (const tool of tools) counts.set(tool.category, (counts.get(tool.category) ?? 0) + 1);
+  return toolCategories.map((category) => ({
+    ...category,
+    count: counts.get(category.id) ?? 0,
+  }));
 }
 
 async function readCatalog(): Promise<Catalog> {
@@ -81,11 +193,18 @@ async function readCatalog(): Promise<Catalog> {
       for (const tool of page.tools) {
         if (tools.has(tool.name)) throw new Error(`Duplicate MCP tool name: ${tool.name}`);
         const description = tool.description ?? '';
+        const inputSchema = tool.inputSchema as JsonSchema;
+        const category = categorizeTool(tool.name);
+        const { paramCount, requiredCount } = countSchemaParams(inputSchema);
         tools.set(tool.name, {
           name: tool.name,
           description,
           summary: descriptions.get(tool.name) ?? description,
-          inputSchema: tool.inputSchema as JsonSchema,
+          inputSchema,
+          category: category.id,
+          categoryLabel: category.label,
+          paramCount,
+          requiredCount,
         });
       }
       cursor = page.nextCursor;

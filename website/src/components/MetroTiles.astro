@@ -1,14 +1,63 @@
 ---
 import Icon from './Icon.astro';
 import { features } from '../lib/features';
-import { fromBase } from '../lib/site';
+import { compatibilityPath, fromBase, toolsPath } from '../lib/site';
+
+interface Props {
+  counts?: Record<string, number>;
+  showUtilityTiles?: boolean;
+  totalTools?: number;
+}
+const { counts = {}, showUtilityTiles = false, totalTools } = Astro.props;
 ---
 <div class="metro-tiles">
-  {features.map((feature) => (
-    <a class:list={['metro-tile', `tile-${feature.tone}`]} href={fromBase(feature.href)}>
-      <Icon name={feature.icon} size={56} />
-      <h3>{feature.title}</h3>
-      <p>{feature.summary}</p>
-    </a>
-  ))}
+  {features.map((feature) => {
+    const count = feature.categories.reduce((sum, cat) => sum + (counts[cat] ?? 0), 0);
+    return (
+      <a
+        class:list={[
+          'metro-tile',
+          `tile-${feature.tone}`,
+          { 'tile-wide': showUtilityTiles && feature.wide },
+        ]}
+        href={fromBase(feature.href)}
+      >
+        <div class="tile-top">
+          <Icon name={feature.icon} size={44} />
+          {count > 0 && <span class="tile-count" aria-label={`${count} 项工具`}>{count}</span>}
+        </div>
+        <div class="tile-body">
+          <h3>{feature.title}</h3>
+          <p>{feature.summary}</p>
+        </div>
+        <span class="tile-footer">{feature.tag}</span>
+      </a>
+    );
+  })}
+  {showUtilityTiles && (
+    <>
+      <a class="metro-tile tile-graphite" href={fromBase(toolsPath)}>
+        <div class="tile-top">
+          <Icon name="terminal" size={44} />
+          {totalTools !== undefined && <span class="tile-count">{totalTools}</span>}
+        </div>
+        <div class="tile-body">
+          <h3>MCP 工具参考</h3>
+          <p>按分类与关键字检索全部工具参数、默认值和 JSON Schema。</p>
+        </div>
+        <span class="tile-footer">API REFERENCE</span>
+      </a>
+      <a class="metro-tile tile-slate" href={fromBase(compatibilityPath)}>
+        <div class="tile-top">
+          <Icon name="check" size={44} />
+          <span class="tile-count">14.0</span>
+        </div>
+        <div class="tile-body">
+          <h3>兼容性矩阵</h3>
+          <p>核对 VS2015 Update 3、Windows SDK 与模拟器已验证范围。</p>
+        </div>
+        <span class="tile-footer">VS2015 · WP8.1 / 10M</span>
+      </a>
+    </>
+  )}
 </div>
