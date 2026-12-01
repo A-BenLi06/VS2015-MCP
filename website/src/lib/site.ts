@@ -18,11 +18,23 @@ export const guides = [
   { slug: 'mobile-performance', title: '手机性能分析' },
 ];
 
-export const navigation = [
+export type SiteArea =
+  | 'home'
+  | 'features'
+  | 'docs'
+  | 'install'
+  | 'tools'
+  | 'compatibility'
+  | 'architecture'
+  | 'changelog';
+
+export const navigation: { title: string; href: string; area: SiteArea }[] = [
   { title: '首页', href: '', area: 'home' },
   { title: '功能', href: featuresPath, area: 'features' },
-  { title: '使用文档', href: docsPath, area: 'docs' },
+  { title: '快速开始', href: docsPath, area: 'docs' },
+  { title: '安装', href: installPath, area: 'install' },
   { title: '工具参考', href: toolsPath, area: 'tools' },
+  { title: '兼容性', href: compatibilityPath, area: 'compatibility' },
 ];
 
 export const projectLinks = [
@@ -31,17 +43,33 @@ export const projectLinks = [
   { title: '更新日志', href: changelogPath, icon: 'document' },
 ];
 
-export const sidebar = [
-  { title: '入门', links: [
-    { title: '快速开始', href: docsPath },
-    { title: '安装与配置', href: installPath },
-    { title: '常见问题', href: troubleshootingPath },
-  ] },
-  { title: '专题指南', links: guides.map(({ slug, title }) => ({ title, href: guidePath(slug) })) },
-  { title: '项目参考', links: [{ title: '工具参考', href: toolsPath }, ...projectLinks] },
+export const appBarLinks = [
+  { title: '快速开始', href: docsPath, icon: 'play' },
+  { title: '安装配置', href: installPath, icon: 'download' },
+  { title: '工具参考', href: toolsPath, icon: 'terminal' },
+  { title: '项目架构', href: architecturePath, icon: 'branch' },
+  { title: '兼容性', href: compatibilityPath, icon: 'check' },
+  { title: '更新日志', href: changelogPath, icon: 'document' },
 ];
 
-export type SiteArea = 'home' | 'features' | 'docs' | 'tools';
+export const sidebar = [
+  {
+    title: '入门',
+    links: [
+      { title: '快速开始', href: docsPath },
+      { title: '安装与配置', href: installPath },
+      { title: '常见问题', href: troubleshootingPath },
+    ],
+  },
+  {
+    title: '专题指南',
+    links: guides.map(({ slug, title }) => ({ title, href: guidePath(slug) })),
+  },
+  {
+    title: '项目参考',
+    links: [{ title: '工具参考', href: toolsPath }, ...projectLinks],
+  },
+];
 
 export function fromBase(path = '') {
   return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}`;

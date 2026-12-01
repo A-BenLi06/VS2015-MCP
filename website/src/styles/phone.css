@@ -1,67 +1,328 @@
-@media (max-width: 720px) {
-  body { padding-bottom: 4.5rem; }
-  .desktop-nav { display: none; }
-  .metro-phone-shell { display: block; border-bottom: 1px solid #d3d3d3; border-color: var(--line); }
-  .metro-phone-shell[data-metroweb-ready] .metro-phone-fallback { display: none; }
-  .metro-phone-fallback { padding: .75rem 1rem; }
-  .metro-phone-fallback nav a, .metro-phone-link { display: inline-block; padding: .45rem .55rem; color: var(--ink); text-decoration: none; }
-  .metro-phone-fallback nav [aria-current="page"], .metro-phone-link[aria-current="page"] { color: var(--accent-link); text-decoration: underline; }
-  .phone-fallback-commands, .metro-phone-appbar {
-    position: fixed; z-index: 20; bottom: 0; left: 0; right: 0;
-  }
-  .phone-fallback-commands { display: flex; justify-content: center; background: #eee; background: var(--wp-chrome); }
-  .phone-fallback-commands a { display: flex; align-items: center; margin: 0 .1rem; min-height: 3.45rem; padding: .35rem .7rem; color: #222; color: var(--ink); text-decoration: none; }
-  .phone-fallback-commands svg { margin-right: .3rem; }
-  .metro-phone-navigation:empty { display: none; }
-  .metro-phone-pivot .pivot { height: auto; max-height: none; }
-  .metro-phone-pivot .pivot-title { text-transform: none; }
-  .metro-phone-pivot .pivot-header, .metro-phone-appbar .appbar-button,
-  .metro-phone-appbar .appbar-ellipsis, .metro-phone-appbar .appbar-menu-item {
-    appearance: none; background: none; border: 0; color: inherit; cursor: pointer;
-  }
-  .metro-phone-pivot .pivot-header {
-    padding: .15em .38em .12em; border-bottom: 4px solid transparent;
-    font-size: 2.6rem; font-size: clamp(2rem, 10vw, 3.25rem); line-height: 1.08;
-  }
-  .metro-phone-pivot .pivot-header[aria-selected="true"] { border-bottom-color: var(--wp-accent); }
-  .metro-phone-appbar .appbar-menu-item:active { background: var(--wp-accent); }
-  .metro-phone-pivot .pivot-viewport { display: grid; overflow: hidden; }
-  .metro-phone-pivot .pivot-item { position: relative; inset: auto; grid-area: 1 / 1; }
-  .metro-phone-pivot .pivot-item[data-visible="false"] { position: absolute; visibility: hidden; pointer-events: none; }
-  .metro-phone-links { list-style: none; display: flex; flex-wrap: wrap; padding: 0 .5rem; margin: .15rem 0 .35rem; }
-  .metro-phone-link { min-height: 2rem; padding: .32rem .45rem; font-size: .91rem; }
-  .metro-phone-appbar { height: 4.5rem; pointer-events: none; }
-  .metro-phone-appbar .appbar, .metro-phone-appbar .appbar-scrim { pointer-events: auto; }
-  .metro-phone-appbar .page-stack { overflow: visible; perspective: none; }
-  .metro-phone-appbar .page-host { overflow: visible; }
-  .metro-phone-appbar .appbar-slot { position: absolute; right: 0; bottom: 0; left: 0; }
+/* Windows Phone 8.1 Pivot & AppBar responsive adaptation powered by Metroweb. */
 
-  .hub { padding-top: 1.25rem; }
-  .hub-hero { display: block; }
-  .hub h1 { font-size: 3rem; font-size: clamp(2.6rem, 11vw, 4.9rem); }
-  .hub h1 span { margin-top: .25rem; font-size: .62em; }
-  .hub-copy { padding: 0; }
-  .hub-copy > p { font-size: 1rem; }
-  .hub-actions .button { min-width: 7.25rem; min-height: 2.65rem; }
-  .hub-hero .editor { margin-top: 1.05rem; }
-  .ide-preview pre { min-height: auto; }
-  .hub-features { margin: 1.55rem 0 1rem; }
-  .section-heading h2 { font-size: 2.05rem; }
-  .metro-tile { min-height: 9rem; padding: .65rem; }
-  .metro-tile svg { width: 35px; height: 35px; }
-  .metro-tile h3 { font-size: 1.18rem; }
-  .metro-tile p { font-size: .88rem; }
-  .feature-details { columns: 1; }
-  .desktop-appbar a { padding: .35rem .5rem; }
-  .desktop-appbar a + a { border: 0; }
-  .desktop-appbar svg { width: 18px; }
-  .docs-shell { display: block; }
-  .docs-sidebar { display: none; }
-  .docs-mobile-sidebar { display: block; padding: .4rem 1rem; border-bottom: 1px solid #d3d3d3; border-color: var(--line); }
-  .docs-mobile-sidebar summary { cursor: pointer; padding: .25rem 0; color: var(--accent-link); }
-  .docs-mobile-sidebar nav { margin-top: .5rem; }
-  .doc-main { padding: 1.2rem 1rem 2rem; }
-  .prose pre, .editor pre { padding: .6rem .65rem; font-size: .85rem; }
-  :is(.astro-code, .shiki) .line::before { width: 2em; padding-right: .35em; margin-right: .45em; }
-  .compatibility-matrix table { min-width: 33rem; }
+@media (max-width: 720px) {
+  body {
+    padding-bottom: 4.75rem;
+  }
+
+  .desktop-nav,
+  .desktop-appbar-band {
+    display: none;
+  }
+
+  .metro-phone-shell {
+    display: block;
+    border-top: 3px solid var(--accent);
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .metro-phone-shell[data-metroweb-ready] .metro-phone-fallback {
+    display: none;
+  }
+
+  .metro-phone-fallback {
+    padding: 0.75rem 1rem;
+  }
+
+  .metro-phone-fallback nav {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 0.4rem;
+  }
+
+  .metro-phone-fallback nav a,
+  .metro-phone-link {
+    display: inline-block;
+    padding: 0.45rem 0.6rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .metro-phone-fallback nav [aria-current="page"],
+  .metro-phone-link[aria-current="page"] {
+    color: var(--accent-link);
+    border-left: 3px solid var(--accent);
+    font-family: var(--font-semibold);
+  }
+
+  .phone-fallback-commands,
+  .metro-phone-appbar {
+    position: fixed;
+    z-index: 25;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .phone-fallback-commands {
+    display: flex;
+    justify-content: space-around;
+    border-top: 2px solid var(--accent);
+    background: var(--wp-chrome);
+  }
+
+  .phone-fallback-commands a {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 3.45rem;
+    padding: 0.35rem 0.65rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .metro-phone-navigation:empty {
+    display: none;
+  }
+
+  /* Authentic Windows Phone 8.1 Pivot styling */
+  .metro-phone-pivot .pivot {
+    height: auto;
+    max-height: none;
+  }
+
+  .metro-phone-pivot .pivot-title {
+    margin: 12px 0 0 16px;
+    font-family: var(--font-semibold);
+    font-weight: 400;
+    font-size: 0.92rem;
+    letter-spacing: 0.06em;
+    color: var(--accent-link);
+    text-transform: uppercase;
+  }
+
+  .metro-phone-pivot .pivot-header,
+  .metro-phone-appbar .appbar-button,
+  .metro-phone-appbar .appbar-ellipsis,
+  .metro-phone-appbar .appbar-menu-item {
+    appearance: none;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .metro-phone-pivot .pivot-header {
+    padding: 0.08em 0.35em 0.14em 16px;
+    font-family: var(--font-semilight);
+    font-weight: 400;
+    font-size: clamp(2.15rem, 10vw, 3rem);
+    line-height: 1.08;
+  }
+
+  .metro-phone-pivot .pivot-header[aria-selected="true"] {
+    color: var(--ink);
+  }
+
+  .metro-phone-pivot .pivot-viewport {
+    display: grid;
+    overflow: hidden;
+  }
+
+  .metro-phone-pivot .pivot-item {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    padding: 0.35rem 0.5rem 0.65rem;
+  }
+
+  .metro-phone-pivot .pivot-item[data-visible="false"] {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .metro-phone-links {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.15rem 0.5rem;
+    padding: 0 0.5rem;
+    margin: 0;
+  }
+
+  .metro-phone-link {
+    display: block;
+    min-height: 2.35rem;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.96rem;
+  }
+
+  /* Metroweb WP8.1 Bottom AppBar */
+  .metro-phone-appbar {
+    height: 4.5rem;
+    pointer-events: none;
+  }
+
+  .metro-phone-appbar .appbar,
+  .metro-phone-appbar .appbar-scrim {
+    pointer-events: auto;
+  }
+
+  .metro-phone-appbar .appbar {
+    border-top: 2px solid var(--accent);
+  }
+
+  .metro-phone-appbar .appbar-label {
+    text-transform: none;
+    font-size: 0.75rem;
+  }
+
+  .metro-phone-appbar .appbar-menu-item {
+    text-align: left;
+    text-transform: none;
+    font-size: 1.15rem;
+    padding: 0.55rem 1.25rem;
+  }
+
+  .metro-phone-appbar .appbar-menu-item:active {
+    background: var(--wp-accent);
+    color: #ffffff;
+  }
+
+  .metro-phone-appbar .page-stack {
+    overflow: visible;
+    perspective: none;
+  }
+
+  .metro-phone-appbar .page-host {
+    overflow: visible;
+  }
+
+  .metro-phone-appbar .appbar-slot {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  /* Phone Hub & Content Recomposition */
+  .hub-band {
+    padding: 1.4rem 0 1.6rem;
+  }
+
+  .hub-copy h1 {
+    font-size: clamp(2.45rem, 11vw, 3.6rem);
+  }
+
+  .hub-copy h1 span {
+    margin-top: 0.2em;
+    font-size: 0.54em;
+  }
+
+  .hub-lead {
+    font-size: 0.98rem;
+  }
+
+  .hub-metrics {
+    gap: 0.75rem 1.35rem;
+  }
+
+  .hub-actions .button {
+    min-width: 7.5rem;
+    min-height: 2.6rem;
+    padding: 0.35rem 1rem;
+  }
+
+  .ide-preview pre {
+    min-height: auto;
+  }
+
+  .hub-features {
+    padding-top: 1.5rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .section-heading h2 {
+    font-size: 1.85rem;
+  }
+
+  .metro-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .metro-tile {
+    min-height: 9.5rem;
+    padding: 0.8rem;
+  }
+
+  .metro-tile.tile-wide {
+    grid-column: span 2;
+  }
+
+  .metro-tile svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tile-count {
+    font-size: 1.45rem;
+  }
+
+  .metro-tile h3 {
+    font-size: 1.18rem;
+  }
+
+  .metro-tile p {
+    font-size: 0.85rem;
+  }
+
+  .hub-secondary {
+    padding-top: 1.25rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .docs-shell {
+    display: block;
+  }
+
+  .docs-sidebar {
+    display: none;
+  }
+
+  .docs-mobile-sidebar {
+    display: block;
+    padding: 0.5rem 1rem;
+    background: var(--rail);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .docs-mobile-sidebar summary {
+    cursor: pointer;
+    padding: 0.25rem 0;
+    font-family: var(--font-semibold);
+    color: var(--accent-link);
+  }
+
+  .docs-mobile-sidebar nav {
+    margin-top: 0.55rem;
+  }
+
+  .doc-main {
+    padding: 1.2rem 1rem 2rem;
+  }
+
+  .prose pre,
+  .editor pre {
+    padding: 0.65rem 0.65rem 0.65rem 0;
+    font-size: 0.84rem;
+  }
+
+  .astro-code .line::before,
+  .shiki .line::before {
+    width: 2.15em;
+    padding-right: 0.45em;
+    margin-right: 0.55em;
+  }
+
+  .tool-card-list {
+    grid-template-columns: 1fr;
+  }
+
+  .compatibility-matrix table {
+    min-width: 32rem;
+  }
 }

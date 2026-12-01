@@ -25,21 +25,27 @@ const { title, description, currentPath, sections = [], area = 'docs' } = Astro.
     </details>
     <main id="main-content" class="doc-main">
       <header class="doc-heading">
-        {currentPath !== docsPath && <a class="doc-breadcrumb" href={fromBase(docsPath)}>使用文档</a>}
+        {currentPath !== docsPath && (
+          <a class="doc-breadcrumb" href={fromBase(docsPath)}>使用文档 ›</a>
+        )}
         <h1 data-metro-enter>{title}</h1>
         {description && <p>{description}</p>}
       </header>
-      {sections.length > 0 && <details class="doc-inline-outline">
-        <summary>本页内容</summary>
-        <ul>{sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
-      </details>}
+      {sections.length > 0 && (
+        <details class="doc-inline-outline">
+          <summary>本页内容</summary>
+          <ul>{sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
+        </details>
+      )}
       <slot />
     </main>
     <aside class="doc-outline">
-      {sections.length > 0 && <nav aria-label="本页内容">
-        <p>本页内容</p>
-        <ul>{sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
-      </nav>}
+      {sections.length > 0 && (
+        <nav aria-label="本页内容">
+          <p>本页内容</p>
+          <ul>{sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
+        </nav>
+      )}
     </aside>
   </div>
 </Site>
