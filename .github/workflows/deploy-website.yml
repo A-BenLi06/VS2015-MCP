@@ -9,7 +9,6 @@ on:
       - 'assets/**'
       - 'CHANGELOG.md'
       - 'LICENSE'
-      - 'walkthrough.md'
       - '.github/workflows/deploy-website.yml'
   pull_request:
     paths:

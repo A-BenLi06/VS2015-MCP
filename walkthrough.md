@@ -505,3 +505,5 @@ New-Wp81Fixture 增加显式 XamlAutomation 开关，生成 EditableValue TextBo
 ## 2026-12-01T20:30:31+08:00 — 按规划重做 VS2015 MCP 官网。Astro 静态输出搭配 React 岛屿、TypeScript、MDX、pnpm 和 Shiki；以 Metroweb 原版 Pivot、AppBar、Tilt、Turnstile、Continuum 和 Feather 实现手机交互，桌面采用独立的 Hub、磁贴及命令栏扩展。使用 #68217A，加入深浅主题、编辑器行号和许可说明。安装、架构、兼容性、更新日志均可静态访问；构建期通过本地 MCP tools/list 生成 94 个带参数及原始 Schema 的详情页。冻结锁文件安装、Astro 类型检查、110 页构建、5935 项站内链接和资源检查、三个 JSON 示例与 actionlint 均通过。浏览器验证桌面主题和复制、390px Pivot 与 AppBar、筛选与分支参数、禁用脚本的手机导航和安装下载入口。加入分支受限的 GitHub Pages Actions 工作流。
 
 ## 2026-12-01T20:32:52+08:00 — 官网初次 GitHub Actions 构建 46646941395 已通过 Linux 冻结依赖安装、类型检查、Astro 生成及 Pages 归档。将公开站点的发布源切换到 GitHub Actions。生产环境只增加当前官网分支和主分支的精确规则，PR 保持只构建，保留原发布分支作为回退来源。
+
+## 2026-12-01T20:34:32+08:00 — GitHub Actions 首次生产部署 46647245206 构建与发布均成功，公开首页、安装指南、94 项工具目录和 phone_deploy 详情页已在线验证。移除启用期间为工程日志设置的临时触发项，之后按网站及其服务端输入变更构建，避免单独更新日志触发发布。工作流通过 actionlint。
