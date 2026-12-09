@@ -9,23 +9,8 @@ import '../styles/phone.css';
 import Icon from '../components/Icon.astro';
 import PhoneNavigation from '../components/PhoneNavigation';
 import ThemeSwitch from '../components/ThemeSwitch';
-import {
-  appBarLinks,
-  architecturePath,
-  changelogPath,
-  compatibilityPath,
-  docsPath,
-  featuresPath,
-  fromBase,
-  installPath,
-  navigation,
-  productName,
-  repository,
-  toolsPath,
-  troubleshootingPath,
-} from '../lib/site';
+import { docsPath, featuresPath, fromBase, installPath, navigation, productName, projectLinks, repository, toolsPath } from '../lib/site';
 import type { SiteArea } from '../lib/site';
-import { version } from '../lib/source';
 
 interface Props {
   title?: string;
@@ -36,73 +21,17 @@ const { title, description, area = 'docs' } = Astro.props;
 const pageTitle = title ? `${title} · ${productName}` : `${productName} · 连接 Visual Studio 2015`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const activePath = Astro.url.pathname;
-
-function isNavCurrent(link: { href: string; area: SiteArea }) {
-  const target = fromBase(link.href);
-  if (activePath === target) return true;
-  if (link.area === 'home') return activePath === fromBase('index.html');
-  if (link.area === 'tools') return area === 'tools';
-  if (link.area === 'docs') {
-    const standaloneDocs = [installPath, compatibilityPath, architecturePath, changelogPath].map((p) => fromBase(p));
-    return area === 'docs' && !standaloneDocs.includes(activePath);
-  }
-  return link.area === area;
-}
-
 const phoneGroups = [
-  {
-    key: 'overview',
-    label: '概览',
-    links: [
-      { label: '首页', href: fromBase() },
-      { label: '核心能力', href: fromBase(featuresPath) },
-      { label: '快速开始', href: fromBase(docsPath) },
-    ],
-  },
-  {
-    key: 'docs',
-    label: '文档',
-    links: [
-      { label: '安装与配置', href: fromBase(installPath) },
-      { label: '项目架构', href: fromBase(architecturePath) },
-      { label: '兼容性矩阵', href: fromBase(compatibilityPath) },
-      { label: '常见问题', href: fromBase(troubleshootingPath) },
-    ],
-  },
-  {
-    key: 'reference',
-    label: '参考',
-    links: [
-      { label: '工具参考', href: fromBase(toolsPath) },
-      { label: '更新日志', href: fromBase(changelogPath) },
-      { label: '第三方声明', href: fromBase('docs/licenses.html') },
-    ],
-  },
-].map((group) => ({
-  ...group,
-  links: group.links.map((link) => ({ ...link, current: link.href === activePath })),
-}));
-
-const selectedPhoneGroup =
-  area === 'tools' || activePath === fromBase(changelogPath) || activePath === fromBase('docs/licenses.html')
-    ? 'reference'
-    : activePath === fromBase(installPath) ||
-        activePath === fromBase(architecturePath) ||
-        activePath === fromBase(compatibilityPath) ||
-        activePath === fromBase(troubleshootingPath)
-      ? 'docs'
-      : 'overview';
-
-const commands = {
-  docs: fromBase(docsPath),
-  install: fromBase(installPath),
-  tools: fromBase(toolsPath),
-  features: fromBase(featuresPath),
-  architecture: fromBase(architecturePath),
-  compatibility: fromBase(compatibilityPath),
-  changelog: fromBase(changelogPath),
-  github: repository,
-};
+  { key: 'home', label: '概览', links: [{ label: '首页', href: fromBase() }, { label: '快速开始', href: fromBase(docsPath) }] },
+  { key: 'features', label: '功能', links: [{ label: '核心能力', href: fromBase(featuresPath) }, ...projectLinks.slice(0, 2).map(({ title, href }) => ({ label: title, href: fromBase(href) }))] },
+  { key: 'docs', label: '文档', links: [
+    { label: '使用文档', href: fromBase(docsPath) },
+    { label: '安装与配置', href: fromBase(installPath) },
+    { label: '工具参考', href: fromBase(toolsPath) },
+    { label: '更新日志', href: fromBase(projectLinks[2].href) },
+  ] },
+].map((group) => ({ ...group, links: group.links.map((link) => ({ ...link, current: link.href === activePath })) }));
+const commands = { docs: fromBase(docsPath), tools: fromBase(toolsPath), github: repository };
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -130,70 +59,41 @@ const commands = {
     <a class="skip-link" href="#main-content">跳转到内容</a>
     <header class="desktop-nav">
       <div class="shell product-nav">
-        <a class="brand" href={fromBase()}>
-          <img src={logo.src} width="32" height="32" alt="" />
-          <span>{productName}</span>
-          <span class="brand-version">v{version}</span>
-        </a>
+        <a class="brand" href={fromBase()}><img src={logo.src} width="34" height="34" alt="" />{productName}</a>
         <nav aria-label="主导航">
           {navigation.map((link) => (
-            <a href={fromBase(link.href)} aria-current={isNavCurrent(link) ? 'page' : undefined}>{link.title}</a>
+            <a href={fromBase(link.href)} aria-current={link.area === area ? 'page' : undefined}>{link.title}</a>
           ))}
         </nav>
         <div class="nav-actions">
-          <a href={repository} class="nav-repo-link"><Icon name="code" size={16} /><span>GitHub</span></a>
+          <a href={repository}>GitHub</a>
           <ThemeSwitch client:media="(min-width: 721px)" />
         </div>
       </div>
     </header>
     <header class="metro-phone-shell">
       <div class="metro-phone-fallback">
-        <a class="brand" href={fromBase()}><img src={logo.src} width="28" height="28" alt="" />{productName}</a>
-        <nav aria-label="站点导航">
-          {navigation.map((link) => (
-            <a href={fromBase(link.href)} aria-current={isNavCurrent(link) ? 'page' : undefined}>{link.title}</a>
-          ))}
-        </nav>
+        <a class="brand" href={fromBase()}><img src={logo.src} width="30" height="30" alt="" />{productName}</a>
+        <nav aria-label="站点导航">{navigation.map((link) => <a href={fromBase(link.href)} aria-current={link.area === area ? 'page' : undefined}>{link.title}</a>)}</nav>
         <div class="phone-fallback-commands" aria-label="手机命令栏">
-          <a href={commands.docs}><Icon name="play" size={18} />入门</a>
-          <a href={commands.install}><Icon name="download" size={18} />安装</a>
-          <a href={commands.tools}><Icon name="terminal" size={18} />工具</a>
+          <a href={commands.docs}><Icon name="document" size={20} />文档</a>
+          <a href={commands.tools}><Icon name="terminal" size={20} />工具</a>
           <a href={commands.github}>GitHub</a>
         </div>
       </div>
-      <PhoneNavigation
-        client:media="(max-width: 720px)"
-        groups={phoneGroups}
-        selected={selectedPhoneGroup}
-        appBar={commands}
-        title={productName}
-      />
+      <PhoneNavigation client:media="(max-width: 720px)" groups={phoneGroups}
+        selected={area === 'tools' ? 'docs' : area} appBar={commands} title={productName} />
     </header>
     <slot />
-    <footer class="site-footer">
-      <div class="desktop-appbar-band">
-        <nav class="shell desktop-appbar" aria-label="项目命令栏">
-          {appBarLinks.map(({ title, href, icon }) => (
-            <a href={fromBase(href)} class="appbar-cmd">
-              <span class="appbar-cmd-ring" aria-hidden="true"><Icon name={icon} size={18} /></span>
-              <span class="appbar-cmd-label">{title}</span>
-            </a>
-          ))}
-          <a href={repository} class="appbar-cmd appbar-cmd-end">
-            <span class="appbar-cmd-ring" aria-hidden="true"><Icon name="code" size={18} /></span>
-            <span class="appbar-cmd-label">GitHub</span>
-          </a>
-        </nav>
-      </div>
-      <div class="footer-statusbar">
-        <div class="shell footer-inner">
-          <span>{productName} v{version} · Windows 8.1 Metro &amp; Visual Studio 2015 风格文档站</span>
-          <div class="footer-links">
-            <a href={`${repository}/blob/main/LICENSE`}>MIT 许可证</a>
-            <a href={fromBase('docs/licenses.html')}>第三方声明</a>
-            <a href={repository}>GitHub 仓库</a>
-          </div>
-        </div>
+    <footer class="shell site-footer">
+      <nav class="desktop-appbar" aria-label="项目命令栏">
+        {projectLinks.map(({ title, href, icon }) => <a href={fromBase(href)}><Icon name={icon} size={23} />{title}</a>)}
+        <a href={repository}><Icon name="code" size={23} />GitHub</a>
+      </nav>
+      <div class="footer-inner">
+        <span>{productName} · 开源 MCP 服务</span>
+        <a href={`${repository}/blob/main/LICENSE`}>MIT 许可证</a>
+        <a href={fromBase('docs/licenses.html')}>第三方声明</a>
       </div>
     </footer>
   </body>

@@ -1,26 +1,18 @@
 ---
-interface Props {
-  name: string;
-  size?: number;
-}
+interface Props { name: string; size?: number }
 const { name, size = 24 } = Astro.props;
 const shapes: Record<string, string> = {
-  code: 'M8 6L2 12l6 6M16 6l6 6-6 6M14 4l-4 16',
-  terminal: 'M4 5l7 7-7 7M13 19h8',
-  layers: 'M12 2l10 6-10 6L2 8l10-6ZM2 12l10 6 10-6M2 16l10 6 10-6',
-  monitor: 'M2 3h20v14H2zM12 17v4M7 21h10',
-  boxes: 'M12 2l5 3v6l-5 3-5-3V5l5-3ZM7 11l-5 3v6l5 3 5-3v-6m5-3l5 3v6l-5 3-5-3',
+  code: 'm8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16',
+  terminal: 'm4 5 7 7-7 7M14 19h7',
+  layers: 'm12 2 10 6-10 6L2 8l10-6ZM2 12l10 6 10-6M2 16l10 6 10-6',
+  monitor: 'M3 3h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 19v4M8 23h8',
+  boxes: 'm12 2 5 3v6l-5 3-5-3V5l5-3ZM7 11l-5 3v6l5 3 5-3v-6m5-3 5 3v6l-5 3-5-3',
   pulse: 'M1 13h5l4-10 5 18 3-8h5',
   branch: 'M12 2v8M3 14v-4h18v4M12 10v4M1 14h4v6H1zm9 0h4v6h-4zm9 0h4v6h-4z',
   check: 'M3 3h18v18H3zM7 12l3 3 7-7',
   document: 'M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h8',
-  play: 'M6 4l14 8-14 8V4z',
-  download: 'M12 3v12M7 10l5 5 5-5M4 19h16',
-  arrowRight: 'M4 12h16M14 6l6 6-6 6',
-  sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
-  moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
 };
 ---
-<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-  <path d={shapes[name] ?? shapes.document} />
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={shapes[name]} />
 </svg>

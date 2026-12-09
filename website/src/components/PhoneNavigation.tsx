@@ -17,16 +17,7 @@ interface NavigationGroup {
 export interface PhoneNavigationProps {
   groups: NavigationGroup[];
   selected: string;
-  appBar: {
-    docs: string;
-    install: string;
-    tools: string;
-    features: string;
-    architecture: string;
-    compatibility: string;
-    changelog: string;
-    github: string;
-  };
+  appBar: { docs: string; tools: string; github: string };
   title?: string;
 }
 
@@ -83,20 +74,13 @@ function PivotLink({ label, href, current, motion }: NavigationLink & { motion: 
 
   return (
     <li data-feather>
-      <a
-        ref={ref}
-        href={href}
-        className="metro-phone-link"
-        aria-current={current ? 'page' : undefined}
-        onClick={onClick}
-        {...handlers}
-      >
+      <a ref={ref} href={href} className="metro-phone-link" aria-current={current ? 'page' : undefined}
+        onClick={onClick} {...handlers}>
         {label}
       </a>
     </li>
   );
 }
-
 export default function PhoneNavigation({ groups, selected, appBar, title = 'VS2015 MCP' }: PhoneNavigationProps) {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -122,6 +106,7 @@ export default function PhoneNavigation({ groups, selected, appBar, title = 'VS2
     };
   }, [groups.length]);
 
+
   function open(href: string) {
     recordDestination(href, 'continuum');
     window.location.assign(href);
@@ -132,10 +117,7 @@ export default function PhoneNavigation({ groups, selected, appBar, title = 'VS2
       {ready && (
         <>
           <nav aria-label="手机站点导航" className="metro-phone-pivot">
-            <Pivot
-              title={title}
-              selected={activeIndex}
-              onSelectedChange={setActiveIndex}
+            <Pivot title={title} selected={activeIndex} onSelectedChange={setActiveIndex}
               items={groups.map((group) => ({
                 key: group.key,
                 header: group.label,
@@ -144,30 +126,18 @@ export default function PhoneNavigation({ groups, selected, appBar, title = 'VS2
                     {group.links.map((link) => <PivotLink key={link.href} {...link} motion={motion} />)}
                   </ul>
                 ),
-              }))}
-            />
+              }))} />
           </nav>
           <div className="metro-phone-appbar" role="region" aria-label="手机命令栏">
-            <PageStack
-              initialRoute="commands"
-              render={() => (
-                <AppBar
-                  buttons={[
-                    { icon: 'play', label: '入门', onTap: () => open(appBar.docs) },
-                    { icon: 'save', label: '安装', onTap: () => open(appBar.install) },
-                    { icon: 'search', label: '工具', onTap: () => open(appBar.tools) },
-                  ]}
-                  menu={[
-                    { label: '核心能力', onTap: () => open(appBar.features) },
-                    { label: '项目架构', onTap: () => open(appBar.architecture) },
-                    { label: '兼容性矩阵', onTap: () => open(appBar.compatibility) },
-                    { label: '更新日志', onTap: () => open(appBar.changelog) },
-                    { label: '切换浅色 / 深色主题', onTap: toggleSiteTheme },
-                    { label: 'GitHub 仓库', onTap: () => open(appBar.github) },
-                  ]}
-                />
-              )}
-            />
+            <PageStack initialRoute="commands" render={() => (
+              <AppBar buttons={[
+                { icon: 'list', label: '使用文档', onTap: () => open(appBar.docs) },
+                { icon: 'search', label: '工具参考', onTap: () => open(appBar.tools) },
+              ]} menu={[
+                { label: '切换浅色或深色主题', onTap: toggleSiteTheme },
+                { label: 'GitHub', onTap: () => open(appBar.github) },
+              ]} />
+            )} />
           </div>
         </>
       )}

@@ -8,52 +8,11 @@ interface Props {
   language: string;
   caption?: string;
   preview?: boolean;
-  copyable?: boolean;
-  tabs?: string[];
-  statusLeft?: string;
-  statusRight?: string;
 }
-const {
-  code,
-  filename,
-  language,
-  caption,
-  preview = false,
-  copyable = !preview,
-  tabs = [],
-  statusLeft,
-  statusRight,
-} = Astro.props;
+const { code, filename, language, caption, preview } = Astro.props;
 const output = await highlight(code, language);
 ---
 <figure class:list={['editor', { 'ide-preview': preview }]} data-editor>
-  {preview && (
-    <div class="editor-ide-chrome">
-      <span>Visual Studio 2015 — VS2015 MCP</span>
-      <span class="editor-ide-controls" aria-hidden="true"><span>─</span><span>□</span><span>×</span></span>
-    </div>
-  )}
-  <figcaption class:list={['editor-title', { 'editor-tabwell': preview }]}>
-    <span class="editor-tab editor-tab-active">
-      <Icon name="document" size={16} />
-      <span>{filename}</span>
-    </span>
-    {tabs.map((tab) => (
-      <span class="editor-tab editor-tab-inactive"><span>{tab}</span></span>
-    ))}
-    {caption && <small>{caption}</small>}
-    {copyable && (
-      <>
-        <button type="button" class="editor-copy" data-copy-code hidden>复制</button>
-        <span class="visually-hidden" role="status" data-copy-status></span>
-      </>
-    )}
-  </figcaption>
+  <figcaption class="editor-title"><Icon name="document" size={18} /><span>{filename}</span>{caption && <small>{caption}</small>}</figcaption>
   <Fragment set:html={output} />
-  {preview && (statusLeft || statusRight) && (
-    <div class="editor-statusbar">
-      <span>{statusLeft ?? ''}</span>
-      <span>{statusRight ?? ''}</span>
-    </div>
-  )}
 </figure>

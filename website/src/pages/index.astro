@@ -1,133 +1,36 @@
 ---
 import Editor from '../components/Editor.astro';
-import InstallationCommand from '../components/InstallationCommand.astro';
 import MetroTiles from '../components/MetroTiles.astro';
 import Site from '../layouts/Site.astro';
-import { getCatalog, summarizeCategories } from '../lib/catalog';
-import {
-  docsPath,
-  featuresPath,
-  fromBase,
-  installPath,
-  productName,
-  repository,
-  toolsPath,
-} from '../lib/site';
-
-const { tools, version } = await getCatalog();
-const categories = summarizeCategories(tools);
-const counts = Object.fromEntries(categories.map((cat) => [cat.id, cat.count]));
+import { docsPath, featuresPath, fromBase, productName, repository } from '../lib/site';
+import { version } from '../lib/source';
 
 const description = '用 MCP 客户端调用本地 Visual Studio 2015 工具，完成构建、调试、部署与性能分析。';
-const discovery = JSON.stringify(
-  {
-    capabilities: {
-      developerEnvironment: true,
-      ideAutomation: true,
-      phoneEmulators: ['WP8.1', 'Win10M'],
-    },
-    tools: {
-      msbuild: { version: '14.0.25420.1', path: 'C:\\Program Files (x86)\\MSBuild\\14.0\\Bin\\MSBuild.exe' },
-      devenv: { version: '14.0.25420.1', edition: 'Visual Studio 2015 Update 3' },
-    },
+const discovery = JSON.stringify({
+  capabilities: {
+    developerEnvironment: true,
   },
-  null,
-  2,
-);
-
-const installSnippet = `git clone https://github.com/A-BenLi06/VS2015-MCP.git
-Set-Location .\\VS2015-MCP\\visual-studio-2015-mcp
-npm ci --omit=dev
-pwsh -NoProfile -File .\\scripts\\Print-McpConfig.ps1`;
+  tools: {
+    msbuild: { version: '14.0.25420.1' },
+  },
+}, null, 2);
 ---
 <Site area="home" description={description}>
-  <main id="main-content">
-    <section class="hub-band">
-      <div class="shell hub-hero">
-        <div class="hub-copy" data-metro-enter>
-          <p class="hub-eyebrow">Visual Studio 2015 · Model Context Protocol</p>
-          <h1>{productName}<span>连接 Visual Studio 2015 的本地 MCP 工具链</span></h1>
-          <p class="hub-lead">
-            {description}支持 MSBuild 14、IDE 自动化、CDB/PerfView 诊断以及 Windows Phone 8.1 与 Windows 10 Mobile 模拟器。
-          </p>
-          <ul class="hub-metrics" aria-label="关键规格">
-            <li>
-              <span class="hub-metric-value">{tools.length}</span>
-              <span class="hub-metric-label">项内置 MCP 工具</span>
-            </li>
-            <li>
-              <span class="hub-metric-value">v{version}</span>
-              <span class="hub-metric-label">当前发行版本</span>
-            </li>
-            <li>
-              <span class="hub-metric-value">MSBuild 14</span>
-              <span class="hub-metric-label">VS2015 Update 3 · WP8.1 / 10M</span>
-            </li>
-          </ul>
-          <div class="hub-actions">
-            <a class="button button-primary" href={fromBase(docsPath)}>快速开始</a>
-            <a class="button button-secondary" href={fromBase(installPath)}>安装与配置</a>
-            <a class="button button-outline" href={`${repository}/archive/refs/tags/v${version}.zip`}>下载源码</a>
-          </div>
+  <main id="main-content" class="shell hub">
+    <section class="hub-hero">
+      <div class="hub-copy">
+        <h1 data-metro-enter>{productName}<span>连接 Visual Studio 2015</span></h1>
+        <p>{description}支持 Windows Phone 8.1 与 Windows 10 Mobile 模拟器。</p>
+        <div class="hub-actions">
+          <a class="button button-primary" href={fromBase(docsPath)}>快速开始</a>
+          <a class="button button-secondary" href={`${repository}/archive/refs/tags/v${version}.zip`}>下载源码</a>
         </div>
-        <Editor
-          code={discovery}
-          filename="discover.json"
-          language="json"
-          caption="vs2015_discover 返回节选"
-          tabs={['mcpServers.json', 'msbuild-plan.json']}
-          statusLeft="就绪 · MSBuild 14.0"
-          statusRight={`VS2015 MCP v${version} · UTF-8 · JSON`}
-          preview
-        />
       </div>
+      <Editor code={discovery} filename="discover.json" language="json" caption="vs2015_discover 返回节选" preview />
     </section>
-
-    <section class="shell hub-features" aria-labelledby="features">
-      <div class="section-heading">
-        <h2 id="features">核心能力</h2>
-        <a href={fromBase(featuresPath)}>查看全部能力 ›</a>
-      </div>
-      <MetroTiles {counts} showUtilityTiles totalTools={tools.length} />
-    </section>
-
-    <section class="shell hub-secondary" aria-label="快速安装与工具分类">
-      <div class="hub-secondary-grid">
-        <div class="hub-panel">
-          <h2>快速安装与配置</h2>
-          <p class="hub-panel-lead">在普通 PowerShell 7 中克隆仓库、安装生产依赖并生成当前机器的 MCP stdio 配置。</p>
-          <InstallationCommand
-            code={installSnippet}
-            filename="PowerShell 7"
-            language="powershell"
-            caption="获取源码并生成配置"
-          />
-          <div class="hub-panel-links">
-            <a href={fromBase(installPath)}>完整安装指南 ›</a>
-            <a href={fromBase(docsPath)}>验证连接与首次构建 ›</a>
-          </div>
-        </div>
-        <div class="hub-panel">
-          <h2>MCP 工具参考总览</h2>
-          <p class="hub-panel-lead">按职责划分的 {tools.length} 项静态校验工具，支持浏览器内直接按分类与关键词检索。</p>
-          <ul class="hub-cat-list">
-            {categories.map((cat) => (
-              <li class:list={['hub-cat-item', `cat-${cat.id}`]}>
-                <div>
-                  <span class="hub-cat-name">{cat.label}</span>
-                  <span class="hub-cat-desc">{cat.description}</span>
-                </div>
-                <span class="hub-cat-num" aria-label={`${cat.count} 项`}>{cat.count}</span>
-              </li>
-            ))}
-          </ul>
-          <a class="button button-primary" href={fromBase(toolsPath)}>浏览全部 {tools.length} 项工具</a>
-        </div>
-      </div>
+    <section class="hub-features" aria-labelledby="features">
+      <div class="section-heading"><h2 id="features">功能</h2><a href={fromBase(featuresPath)}>查看全部能力</a></div>
+      <MetroTiles />
     </section>
   </main>
 </Site>
-<script>
-  import { enhanceCode } from '../lib/copy';
-  enhanceCode();
-</script>
