@@ -1,0 +1,25 @@
+---
+title: UWP 与 Windows 8.1 Metro 应用 AI 开发
+description: 结合 MSBuild 14、Appx 清单身份校验、WinRT XAML 树操作与 windows81-metro-dev 技能，在 VS2015 中开发旧版 UWP 与 Windows 8.1 Metro 应用。
+---
+
+## 面向旧版 UWP 与 Windows 8.1 Store 的完整工具链
+
+现代 AI 编码代理往往缺乏 **Windows 8.1 Metro**、**Windows Phone 8.1 Runtime** 与 **Win10 UWP (VS2015 / MSBuild 14)** 的平台约束认知。VS2015 MCP 将项目发现、Appx 身份校验、WinRT XAML 树检查与仓库内置的 `windows81-metro-dev` 技能组合起来，形成可控的构建与验证闭环。
+
+## 关键能力与对应工具
+
+- **解决方案与清单身份读取**：使用 [`vs2015_inspect_solution`](../docs/tool/vs2015_inspect_solution.html) 确认真实项目与平台映射（`x86`、`ARM`、`Any CPU`），使用 [`vs2015_project_app_identity`](../docs/tool/vs2015_project_app_identity.html) 读取 Appx 清单包身份。
+- **结构化编译与错误定位**：通过 [`vs2015_build_diagnostics`](../docs/tool/vs2015_build_diagnostics.html) 与 [`vs2015_diagnostics_read`](../docs/tool/vs2015_diagnostics_read.html) 获取精确到文件、行列与目标耗时的多节点诊断。
+- **运行时包身份与 XAML 树自动化**：在暂停调试客体中用 [`vs2015_ide_guest_app_identity`](../docs/tool/vs2015_ide_guest_app_identity.html) 核对实际 SDK 包身份；用 [`vs2015_ide_xaml_tree`](../docs/tool/vs2015_ide_xaml_tree.html) 和 [`vs2015_ide_xaml_action`](../docs/tool/vs2015_ide_xaml_action.html) 有界查询并操作 WinRT XAML 节点。
+- **手机端部署与验证**：配合 [`phone_deploy`](../docs/tool/phone_deploy.html) 与 [`phone_session_screenshot`](../docs/tool/phone_session_screenshot.html) 验证页面渲染与交互。
+
+## `windows81-metro-dev` 开发规范技能
+
+仓库根目录保留 [`windows81-metro-dev`](https://github.com/A-BenLi06/VS2015-MCP/blob/main/windows81-metro-dev/SKILL.md) 技能目录，覆盖 Windows 8.1 Store 与 Windows Phone 8.1 Metro 的 XAML 布局、Hub/Pivot 模式、生命周期与 API 约束，可与 VS2015 MCP 工具链协同使用。
+
+## 延伸阅读
+
+- [命令行构建指南](../docs/guide-cli-guide.html)
+- [Windows Phone MCP 专题](./windows-phone/)
+- [English Tutorial: Building Legacy UWP Apps with AI Agents](../en/tutorials/legacy-uwp-apps-with-ai-agents/)

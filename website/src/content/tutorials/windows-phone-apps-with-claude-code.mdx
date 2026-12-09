@@ -1,0 +1,56 @@
+---
+title: How to Develop Windows Phone Apps with Claude Code
+description: Connect Claude Code to Visual Studio 2015 MCP Server to discover Windows Phone 8.1 and Windows 10 Mobile SDKs, build with MSBuild 14, deploy, and verify UI screenshots.
+---
+
+## 1. Connect the MCP server to Claude Code
+
+First complete [Installation & Setup](../../docs/installation.html) and generate your stdio configuration from a regular PowerShell 7 session:
+
+```powershell
+pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1
+```
+
+Register the `visual-studio-2015` stdio server in your Claude Code `.mcp.json` (or user MCP configuration) using the exact `command`, `args`, and `env` emitted by `Print-McpConfig.ps1`. Avoid launching Claude Code from a newer Visual Studio Developer Prompt so `INCLUDE`, `LIB`, and `PATH` stay clean.
+
+## 2. Discover VS2015 and Windows Phone SDKs
+
+Ask Claude Code to verify the local environment before building:
+
+1. Call [`vs2015_discover`](../../docs/tool/vs2015_discover.html) with `{}` to confirm Visual Studio 2015 Update 3 and MSBuild 14.
+2. Call [`phone_discover`](../../docs/tool/phone_discover.html) with `{}` to inspect installed XDE emulator roots, deployment tools, and running `XDE.exe` processes.
+3. Call [`phone_devices`](../../docs/tool/phone_devices.html) with `{}` to list available CoreCon device names, `coreConDeviceId` GUIDs, and `localeId` values.
+
+## 3. Inspect the solution and build with MSBuild 14
+
+Read real project names, configurations, and platforms using [`vs2015_inspect_solution`](../../docs/tool/vs2015_inspect_solution.html), then build using [`vs2015_build_diagnostics`](../../docs/tool/vs2015_build_diagnostics.html):
+
+```json
+{
+  "path": "C:\\Projects\\PhoneApp\\PhoneApp.sln",
+  "targets": ["Build"],
+  "properties": { "Configuration": "Debug", "Platform": "x86" },
+  "verbosity": "minimal"
+}
+```
+
+If compilation fails, Claude Code reads exact file paths, line/column spans, and MSBuild error codes via [`vs2015_diagnostics_read`](../../docs/tool/vs2015_diagnostics_read.html).
+
+## 4. Open a persistent PhoneSession and deploy
+
+Start or bind your emulator and lock a `PhoneSession` so XDE PID, start time, Hyper-V VM GUID, and CoreCon identity are verified on every call:
+
+```json
+{
+  "device": "Emulator 8.1 WVGA 4 inch 512MB",
+  "coreConDeviceId": "<from phone_devices>",
+  "localeId": 1033
+}
+```
+
+Pass that payload to [`phone_session_open`](../../docs/tool/phone_session_open.html), deploy your Appx/XAP using [`phone_deploy`](../../docs/tool/phone_deploy.html), and verify rendering with [`phone_session_screenshot`](../../docs/tool/phone_session_screenshot.html). When finished, release the session cleanly with [`phone_session_close`](../../docs/tool/phone_session_close.html).
+
+## Related guides
+
+- [Windows Phone MCP Solution](../../windows-phone/)
+- [Automating Windows Phone Emulators without Computer Use](../windows-phone-emulators-without-computer-use/)

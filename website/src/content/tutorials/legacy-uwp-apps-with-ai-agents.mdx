@@ -1,0 +1,29 @@
+---
+title: Building Legacy UWP and Windows 8.1 Metro Apps with Modern AI Agents
+description: Pair the windows81-metro-dev skill with MSBuild 14, Appx manifest identity checks, and WinRT XAML tree automation to build legacy UWP and Windows 8.1 Metro apps.
+---
+
+## 1. Ground the agent in Metro / Win8.1 platform rules
+
+Legacy **Windows 8.1 Store / Windows Phone 8.1 Metro** and **VS2015 UWP** projects rely on Toolset v140, WinRT 8.1 / UWP 10240–14393 APIs, and `Package.appxmanifest` declarations that differ significantly from modern WinUI 3. Include the repository's [`windows81-metro-dev`](https://github.com/A-BenLi06/VS2015-MCP/blob/main/windows81-metro-dev/SKILL.md) skill alongside the MCP server so your agent respects XAML hub/pivot patterns and API boundaries.
+
+## 2. Inspect Appx manifest and solution mappings
+
+1. Call [`vs2015_inspect_solution`](../../docs/tool/vs2015_inspect_solution.html) to verify exact project names and valid platform targets (`x86`, `x64`, `ARM`, `Any CPU`).
+2. Call [`vs2015_project_app_identity`](../../docs/tool/vs2015_project_app_identity.html) inside an attached IDE session to read the package family name, publisher, and version directly from the project's Appx manifest.
+
+## 3. Build with MSBuild 14 and check diagnostics
+
+Run [`vs2015_msbuild`](../../docs/tool/vs2015_msbuild.html) with `"dryRun": true` first, or invoke [`vs2015_build_diagnostics`](../../docs/tool/vs2015_build_diagnostics.html) to capture structured errors and target timings without scraping noisy console logs.
+
+## 4. Verify runtime package identity and WinRT XAML tree
+
+When debugging a running Metro or UWP app:
+
+- Confirm the paused guest process matches your project identity using [`vs2015_ide_guest_app_identity`](../../docs/tool/vs2015_ide_guest_app_identity.html).
+- Query the live visual tree with [`vs2015_ide_xaml_tree`](../../docs/tool/vs2015_ide_xaml_tree.html) and trigger control actions with [`vs2015_ide_xaml_action`](../../docs/tool/vs2015_ide_xaml_action.html).
+
+## Related guides
+
+- [UWP & Metro AI Coding Solution](../../uwp/)
+- [Windows Phone MCP Solution](../../windows-phone/)

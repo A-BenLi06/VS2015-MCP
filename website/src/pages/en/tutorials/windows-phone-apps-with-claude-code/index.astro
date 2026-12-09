@@ -1,0 +1,31 @@
+---
+import MdxArticle from '../../../../components/MdxArticle.astro';
+import Article, { frontmatter, getHeadings } from '../../../../content/tutorials/windows-phone-apps-with-claude-code.mdx';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../../../lib/seo';
+import { tutorialPath } from '../../../../lib/site';
+
+const currentPath = tutorialPath('windows-phone-apps-with-claude-code');
+const jsonLd = buildArticleJsonLd({
+  lang: 'en',
+  title: frontmatter.title,
+  description: frontmatter.description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: 'Home', url: `${CANONICAL_ORIGIN}/en/` },
+    { name: 'Tutorials', url: `${CANONICAL_ORIGIN}/${tutorialPath()}` },
+    { name: frontmatter.title, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
+---
+<MdxArticle
+  title={frontmatter.title}
+  fullTitle={`${frontmatter.title} · VS2015 MCP`}
+  description={frontmatter.description}
+  headings={getHeadings()}
+  {currentPath}
+  area="tutorials"
+  lang="en"
+  {jsonLd}
+>
+  <Article />
+</MdxArticle>

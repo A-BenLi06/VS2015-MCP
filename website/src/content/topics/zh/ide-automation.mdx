@@ -1,0 +1,18 @@
+---
+title: Visual Studio 2015 DTE IDE 自动化（33 项工具）
+description: 无需安装 VSIX 插件，通过按需编译的 x86 STA EnvDTE 桥接连接运行中的 VS2015，支持 ROT 身份连接、SHA-256 增量编辑、事件驱动构建与调试步进。
+---
+
+## 零插件架构
+
+不同于要求安装 VSIX 扩展的现代 IDE 集成，VS2015 MCP 使用本机 .NET Framework 4 编译器与 VS2015 自带 `EnvDTE` / `EnvDTE80` / `EnvDTE90a` interop 程序集，按需编译并缓存 `Vs2015.IdeBridge.exe`（x86 STA 桥接进程），直接连接运行中的 Visual Studio 2015。
+
+## 主要工作流
+
+1. **进程身份发现与独占租约**：[`vs2015_instances`](../docs/tool/vs2015_instances.html) 通过 ROT 枚举实例的 `processId` 与 `startTimeUtc`；[`vs2015_attach`](../docs/tool/vs2015_attach.html) 建立独占 `sessionId` 租约，任务完成后由 [`vs2015_detach`](../docs/tool/vs2015_detach.html) 释放。
+2. **解决方案与配置管理**：[`vs2015_solution_status`](../docs/tool/vs2015_solution_status.html)、[`vs2015_solution_configurations`](../docs/tool/vs2015_solution_configurations.html)、[`vs2015_solution_configure`](../docs/tool/vs2015_solution_configure.html)（带 token 校验）、[`vs2015_project_properties`](../docs/tool/vs2015_project_properties.html) 与 [`vs2015_project_property_set`](../docs/tool/vs2015_project_property_set.html)。
+3. **冲突感知文档编辑**：[`vs2015_documents`](../docs/tool/vs2015_documents.html)、[`vs2015_document_open`](../docs/tool/vs2015_document_open.html)、[`vs2015_document_read`](../docs/tool/vs2015_document_read.html)、[`vs2015_document_replace`](../docs/tool/vs2015_document_replace.html)、[`vs2015_document_edit`](../docs/tool/vs2015_document_edit.html)（SHA-256 校验增量范围编辑）与 [`vs2015_document_save`](../docs/tool/vs2015_document_save.html)。
+4. **事件驱动构建与协调**：[`vs2015_build_active`](../docs/tool/vs2015_build_active.html)、[`vs2015_build_status`](../docs/tool/vs2015_build_status.html)、[`vs2015_build_reconcile`](../docs/tool/vs2015_build_reconcile.html)、[`vs2015_ide_errors_output`](../docs/tool/vs2015_ide_errors_output.html)。
+5. **持续调试与 XAML**：[`vs2015_ide_debug_breakpoints`](../docs/tool/vs2015_ide_debug_breakpoints.html)（断点所有权隔离）、[`vs2015_ide_debug_control`](../docs/tool/vs2015_ide_debug_control.html)、[`vs2015_ide_debug_wait`](../docs/tool/vs2015_ide_debug_wait.html)、[`vs2015_ide_debug_inspect`](../docs/tool/vs2015_ide_debug_inspect.html)、[`vs2015_ide_debug_select_thread`](../docs/tool/vs2015_ide_debug_select_thread.html)、[`vs2015_ide_debug_select_frame`](../docs/tool/vs2015_ide_debug_select_frame.html) 与 [`vs2015_ide_debug_evaluate`](../docs/tool/vs2015_ide_debug_evaluate.html)。
+
+延伸阅读：[IDE 自动化原版指南](../docs/guide-ide-guide.html) · [English Tutorial: Automate VS2015 with MCP](../en/tutorials/automate-visual-studio-2015-with-mcp/)

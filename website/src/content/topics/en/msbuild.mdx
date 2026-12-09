@@ -1,0 +1,28 @@
+---
+title: MSBuild 14 MCP Server & CLI Build Automation
+description: Run Visual Studio 2015 Update 3 MSBuild 14, devenv, VSTest, MSTest, and native VC++/SDK tools through a safe, dryRun-capable MCP server with structured ILogger diagnostics.
+---
+
+## Deterministic MSBuild 14 Automation
+
+Unlike modern Visual Studio 2022/2026 extensions, **VS2015 MCP Server** targets **Visual Studio 2015 Update 3 (MSBuild 14 / Toolset v140)** directly over stdio. It initializes the VS2015 environment inside isolated child processes—preventing `INCLUDE`, `LIB`, and `PATH` leakage from newer VS Developer Prompts—and passes native arguments via `ProcessStartInfo.ArgumentList` without PowerShell interpolation.
+
+## Core Build & Test Tools
+
+| Tool | Purpose |
+| --- | --- |
+| [`vs2015_discover`](../docs/tool/vs2015_discover.html) | Locate VS2015 installations, MSBuild 14, VC toolchains, and Windows/Phone SDKs |
+| [`vs2015_inspect_solution`](../docs/tool/vs2015_inspect_solution.html) | Parse `.sln` project names, configurations, and platforms read-only without evaluating imports |
+| [`vs2015_tool_help`](../docs/tool/vs2015_tool_help.html) | Query actual CLI flags supported by local tools instead of assuming modern docs match VS2015 |
+| [`vs2015_msbuild`](../docs/tool/vs2015_msbuild.html) | Execute MSBuild 14 builds, targets, and `/pp` preprocessing with `dryRun` plan previews |
+| [`vs2015_build_diagnostics`](../docs/tool/vs2015_build_diagnostics.html) / [`vs2015_diagnostics_read`](../docs/tool/vs2015_diagnostics_read.html) | Capture structured multi-node errors, warnings, line/column spans, and target timings via `ILogger` |
+| [`vs2015_devenv`](../docs/tool/vs2015_devenv.html) / [`vs2015_vstest`](../docs/tool/vs2015_vstest.html) / [`vs2015_mstest`](../docs/tool/vs2015_mstest.html) | Run IDE project builds (`Build`/`Rebuild`/`Clean`/`Deploy`) and test runners |
+| [`vs2015_native`](../docs/tool/vs2015_native.html) | Invoke discovered compilers, linkers, and SDK tools with literal argument arrays |
+
+## Recommended Workflow
+
+1. Call [`vs2015_discover`](../docs/tool/vs2015_discover.html) and [`vs2015_inspect_solution`](../docs/tool/vs2015_inspect_solution.html).
+2. Preview your first [`vs2015_msbuild`](../docs/tool/vs2015_msbuild.html) invocation with `"dryRun": true`.
+3. Switch to [`vs2015_build_diagnostics`](../docs/tool/vs2015_build_diagnostics.html) when you want paginated, machine-readable diagnostics and slow target timings.
+
+See [Quick Start](../docs/quick-start.html) or [Compatibility](../docs/compatibility.html) for verified host requirements.

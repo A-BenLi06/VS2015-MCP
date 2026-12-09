@@ -1,0 +1,18 @@
+---
+title: Visual Studio DTE MCP & Persistent IDE Automation
+description: "Control running Visual Studio 2015 instances via EnvDTE without a VSIX plugin: ROT PID discovery, SHA-256 text buffer edits, event-driven builds, breakpoints, and expression evaluation."
+---
+
+## No VSIX Extension Required
+
+VS2015 MCP provides **33 persistent IDE automation tools** powered by an on-demand x86 .NET Framework STA bridge (`Vs2015.IdeBridge.exe`) compiled against Visual Studio 2015's own `EnvDTE`, `EnvDTE80`, and `EnvDTE90a` interop assemblies.
+
+## Key Capabilities
+
+1. **ROT Identity Discovery & Exclusive Leases**: Enumerate running instances by `processId` and `startTimeUtc` with [`vs2015_instances`](../docs/tool/vs2015_instances.html), attach with [`vs2015_attach`](../docs/tool/vs2015_attach.html) to receive an opaque `sessionId`, and release with [`vs2015_detach`](../docs/tool/vs2015_detach.html).
+2. **Solution & Project Control**: Read active configurations with [`vs2015_solution_status`](../docs/tool/vs2015_solution_status.html), switch configurations/startup projects with token checks via [`vs2015_solution_configure`](../docs/tool/vs2015_solution_configure.html), and read/write guarded project properties.
+3. **SHA-256 Conflict-Checked Document Editing**: Inspect open buffers with [`vs2015_documents`](../docs/tool/vs2015_documents.html) and [`vs2015_document_read`](../docs/tool/vs2015_document_read.html), apply atomic range edits with [`vs2015_document_edit`](../docs/tool/vs2015_document_edit.html) or whole-buffer replacements with [`vs2015_document_replace`](../docs/tool/vs2015_document_replace.html), and save explicitly with [`vs2015_document_save`](../docs/tool/vs2015_document_save.html).
+4. **Event-Driven IDE Builds**: Start and reconcile builds using [`vs2015_build_active`](../docs/tool/vs2015_build_active.html), [`vs2015_build_status`](../docs/tool/vs2015_build_status.html), [`vs2015_build_reconcile`](../docs/tool/vs2015_build_reconcile.html), and [`vs2015_ide_errors_output`](../docs/tool/vs2015_ide_errors_output.html).
+5. **Isolated Debugging & Evaluation**: Manage owned breakpoints with [`vs2015_ide_debug_breakpoints`](../docs/tool/vs2015_ide_debug_breakpoints.html), step and wait with [`vs2015_ide_debug_control`](../docs/tool/vs2015_ide_debug_control.html) and [`vs2015_ide_debug_wait`](../docs/tool/vs2015_ide_debug_wait.html), inspect locals/frames, and evaluate expressions with [`vs2015_ide_debug_evaluate`](../docs/tool/vs2015_ide_debug_evaluate.html).
+
+Tutorial: [How to Automate Visual Studio 2015 with MCP](../tutorials/automate-visual-studio-2015-with-mcp/)

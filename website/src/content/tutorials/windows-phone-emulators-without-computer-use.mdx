@@ -1,0 +1,36 @@
+---
+title: Automating Windows Phone Emulators without Computer Use
+description: Drive Windows Phone 8.1 and Windows 10 Mobile XDE emulators deterministically with guest pixel coordinates, hardware buttons, CoreCon app lifecycle, and WinRT XAML actions.
+---
+
+## Why avoid generic desktop computer-use?
+
+Desktop screen-scraping agents struggle with Hyper-V emulator chrome, DPI scaling, focus stealing, and stale screenshots when multiple emulator windows exist. VS2015 MCP operates directly against the XDE and CoreCon APIs through a dedicated 32-bit Windows PowerShell 5.1 bridge.
+
+## 1. Bind a verified PhoneSession
+
+Use [`phone_discover`](../../docs/tool/phone_discover.html) and [`phone_devices`](../../docs/tool/phone_devices.html) to get the device name and CoreCon identity, then call [`phone_session_open`](../../docs/tool/phone_session_open.html). Every subsequent call verifies:
+
+- XDE `processId` and `expectedStartTimeUtc`
+- Hyper-V `expectedVmId`
+- CoreCon `coreConDeviceId` and `localeId`
+- Host/guest endpoint pair via [`phone_session_endpoint`](../../docs/tool/phone_session_endpoint.html)
+
+## 2. Check readiness and capture guest-resolution screenshots
+
+Poll [`phone_session_status`](../../docs/tool/phone_session_status.html) until `shellReady` and `toolsReady` are true, then capture a PNG at native guest resolution (for example 480×800 on WVGA WP8.1) with [`phone_session_screenshot`](../../docs/tool/phone_session_screenshot.html). Screenshots over 4 MiB return a file path instead of an inline image.
+
+## 3. Send deterministic guest-pixel input and hardware keys
+
+[`phone_session_input`](../../docs/tool/phone_session_input.html) accepts guest-pixel coordinates, text input, keyboard keys, and Windows Phone hardware buttons (`Back`, `Start`, `Search`, `Camera`, `Power`, `VolumeUp`, `VolumeDown`). Always follow input calls with a fresh [`phone_session_screenshot`](../../docs/tool/phone_session_screenshot.html) because `issued` confirms the API call returned, not the resulting UI transition.
+
+*(Note: Generic touch swipes in the Windows 10 Mobile shell did not pass verification; prefer deterministic taps, text input, hardware buttons, or WinRT XAML node invocation.)*
+
+## 4. Prefer WinRT XAML actions for in-app controls
+
+When debugging your own WP8.1 / UWP app, bind the IDE via [`phone_session_ide`](../../docs/tool/phone_session_ide.html) and inspect/invoke controls by XAML element snapshot using [`vs2015_ide_xaml_tree`](../../docs/tool/vs2015_ide_xaml_tree.html) and [`vs2015_ide_xaml_action`](../../docs/tool/vs2015_ide_xaml_action.html)—eliminating coordinate guessing completely.
+
+## Related guides
+
+- [Windows Phone MCP Solution](../../windows-phone/)
+- [How to Develop Windows Phone Apps with Claude Code](../windows-phone-apps-with-claude-code/)

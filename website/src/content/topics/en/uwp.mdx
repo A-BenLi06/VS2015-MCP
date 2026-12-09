@@ -1,0 +1,21 @@
+---
+title: UWP AI Coding & Windows 8.1 Metro App Development
+description: Build and verify legacy UWP and Windows 8.1 Store / Metro apps with MSBuild 14, Appx manifest checks, WinRT XAML tree automation, and the windows81-metro-dev skill.
+---
+
+## AI Coding for Legacy UWP and Windows 8.1 Metro
+
+Modern coding agents are tuned for WinUI 3 or .NET 8 and frequently hallucinate unsupported APIs or MSBuild switches on **Windows 8.1 Metro** and **Visual Studio 2015 UWP** projects. VS2015 MCP pairs deterministic local build/XAML tooling with the repository's [`windows81-metro-dev`](https://github.com/A-BenLi06/VS2015-MCP/blob/main/windows81-metro-dev/SKILL.md) skill.
+
+## Core Capabilities & Tools
+
+- **Solution & Appx Identity Verification**: Inspect real configurations and platform mappings (`x86`, `ARM`, `Any CPU`) with [`vs2015_inspect_solution`](../docs/tool/vs2015_inspect_solution.html) and read Appx manifest identity via [`vs2015_project_app_identity`](../docs/tool/vs2015_project_app_identity.html).
+- **Structured Build Diagnostics**: Run MSBuild 14 via [`vs2015_build_diagnostics`](../docs/tool/vs2015_build_diagnostics.html) and query exact file/line/column errors and target timings via [`vs2015_diagnostics_read`](../docs/tool/vs2015_diagnostics_read.html).
+- **Paused Guest Identity & WinRT XAML**: Verify runtime SDK package identity with [`vs2015_ide_guest_app_identity`](../docs/tool/vs2015_ide_guest_app_identity.html), and inspect or act on bounded WinRT XAML visual trees using [`vs2015_ide_xaml_tree`](../docs/tool/vs2015_ide_xaml_tree.html) and [`vs2015_ide_xaml_action`](../docs/tool/vs2015_ide_xaml_action.html).
+- **Emulator Deployment**: Deploy and validate phone/UWP packages on emulators with [`phone_deploy`](../docs/tool/phone_deploy.html) and [`phone_session_screenshot`](../docs/tool/phone_session_screenshot.html).
+
+## Next Steps
+
+- Tutorial: [Building Legacy UWP and Windows 8.1 Metro Apps with Modern AI Agents](../tutorials/legacy-uwp-apps-with-ai-agents/)
+- Related Solution: [Windows Phone MCP & Emulator Automation](../windows-phone/)
+- [Quick Start](../docs/quick-start.html)

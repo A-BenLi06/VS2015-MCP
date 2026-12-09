@@ -1,0 +1,17 @@
+---
+title: 调试、性能采样与 PerfView ETL 分析
+description: 使用 CDB 离线 dump 与 SOS 堆分析、进程 CPU/内存/CLR 采样、不可变历史对比，以及 PerfView appCpu 包绑定原生热点归因诊断旧版 Windows 应用。
+---
+
+## 三层诊断与性能栈
+
+1. **命令行调试（CDB）**：[`vs2015_debug_discover`](../docs/tool/vs2015_debug_discover.html)、[`vs2015_debug_dump`](../docs/tool/vs2015_debug_dump.html)（异常上下文、线程栈与 Framework SOS 堆统计）、[`vs2015_debug_snapshot`](../docs/tool/vs2015_debug_snapshot.html)（非侵入式快照）、[`vs2015_debug_launch_snapshot`](../docs/tool/vs2015_debug_launch_snapshot.html) 与 [`vs2015_debug_ide_launch`](../docs/tool/vs2015_debug_ide_launch.html)。
+2. **进程采样与历史对比**：[`vs2015_processes`](../docs/tool/vs2015_processes.html)、[`vs2015_profile_sample`](../docs/tool/vs2015_profile_sample.html)、[`vs2015_profile_summary`](../docs/tool/vs2015_profile_summary.html)、[`vs2015_profile_compare`](../docs/tool/vs2015_profile_compare.html)，配合 [`vs2015_history_create`](../docs/tool/vs2015_history_create.html) 与 [`vs2015_record_action`](../docs/tool/vs2015_record_action.html) 将 CPU/内存/CLR 采样与操作时间窗严格对齐。
+3. **PerfView 离线 ETL 与热点导入**：[`vs2015_trace_extract`](../docs/tool/vs2015_trace_extract.html) 安全提取 VSPX/ETL.zip，[`vs2015_perfview_report`](../docs/tool/vs2015_perfview_report.html) 支持 `cpuStacks`、`cpuCsv`、`gcStats`、`eventsXml` 以及 **`appCpu`**（按包身份与进程实例归因，结合匹配 GUID/age 的本地 PDB 解析原生热点并报告栈覆盖率），[`vs2015_hotspots_import`](../docs/tool/vs2015_hotspots_import.html) 与 [`vs2015_hotspots_compare`](../docs/tool/vs2015_hotspots_compare.html) 保持统一口径对照。
+
+## 重要证据边界
+
+- **宿主与客体区分**：[`vs2015_profile_sample`](../docs/tool/vs2015_profile_sample.html) 采样宿主 Windows PID；测量手机应用需通过 [`phone_session_wpr_start`](../docs/tool/phone_session_wpr_start.html) 或 [`phone_session_portal_wpr_start`](../docs/tool/phone_session_portal_wpr_start.html) 采集客体 ETL 后离线分析。
+- **未验证项保留明确边界**：管理员 VSPerf 实时采集尚未在本机验证；未配置 OS 符号时不承诺 `!analyze` 根因判断。
+
+延伸阅读：[诊断与性能原版指南](../docs/guide-diagnostics-performance.html) · [命令行调试指南](../docs/guide-debug-guide.html) · [English Tutorial: Debugging & Profiling Legacy Windows Apps](../en/tutorials/debugging-and-profiling-legacy-windows-apps-with-ai/)

@@ -1,0 +1,30 @@
+---
+import MdxArticle from '../../../components/MdxArticle.astro';
+import Article, { frontmatter, getHeadings } from '../../../content/topics/en/windows-phone.mdx';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../../lib/seo';
+import { topicPath } from '../../../lib/site';
+
+const currentPath = topicPath('windows-phone', 'en');
+const jsonLd = buildArticleJsonLd({
+  lang: 'en',
+  title: frontmatter.title,
+  description: frontmatter.description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: 'Home', url: `${CANONICAL_ORIGIN}/en/` },
+    { name: frontmatter.title, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
+---
+<MdxArticle
+  title={frontmatter.title}
+  fullTitle={`${frontmatter.title} · Visual Studio 2015 MCP Server`}
+  description={frontmatter.description}
+  headings={getHeadings()}
+  {currentPath}
+  area="solutions"
+  lang="en"
+  {jsonLd}
+>
+  <Article />
+</MdxArticle>

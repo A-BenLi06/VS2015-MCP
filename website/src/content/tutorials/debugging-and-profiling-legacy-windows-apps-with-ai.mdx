@@ -1,0 +1,47 @@
+---
+title: Debugging and Profiling Legacy Windows Apps with AI
+description: Analyze offline CDB dumps with SOS heap statistics, sample host CPU/memory/CLR counters aligned to operations, and run PerfView appCpu ETL hotspot attribution.
+---
+
+## 1. Set up optional CDB and PerfView binaries
+
+If CDB or PerfView are not already configured on your workstation, run the verified helper scripts from `visual-studio-2015-mcp`:
+
+```powershell
+pwsh -NoProfile -File .\scripts\Get-PerfView.ps1 -Version 4.0.0
+pwsh -NoProfile -File .\scripts\Get-WindowsDebugger.ps1
+```
+
+Pass `-PerfViewPath` and `-DebuggerRoot` to `Print-McpConfig.ps1` and reload your MCP client.
+
+## 2. Offline crash dump and snapshot analysis with CDB
+
+1. Call [`vs2015_debug_discover`](../../docs/tool/vs2015_debug_discover.html) to verify CDB architecture availability (`x86` / `x64`).
+2. Analyze an offline `.dmp` file (exceptions, stacks, modules, and .NET Framework SOS heap stats) via [`vs2015_debug_dump`](../../docs/tool/vs2015_debug_dump.html).
+3. For a live host process, capture a noninvasive snapshot with [`vs2015_debug_snapshot`](../../docs/tool/vs2015_debug_snapshot.html) or an initial loader-breakpoint snapshot with [`vs2015_debug_launch_snapshot`](../../docs/tool/vs2015_debug_launch_snapshot.html).
+
+## 3. Sample host CPU, memory, and CLR counters by operation
+
+1. Create an immutable run record with [`vs2015_history_create`](../../docs/tool/vs2015_history_create.html).
+2. Identify the target host PID with [`vs2015_processes`](../../docs/tool/vs2015_processes.html) and sample CPU, memory, and Framework CLR counters via [`vs2015_profile_sample`](../../docs/tool/vs2015_profile_sample.html).
+3. Record exact action boundaries with [`vs2015_record_action`](../../docs/tool/vs2015_record_action.html), compute operation-window metrics with [`vs2015_profile_summary`](../../docs/tool/vs2015_profile_summary.html), and compare regressions across runs with [`vs2015_profile_compare`](../../docs/tool/vs2015_profile_compare.html).
+
+## 4. Offline PerfView ETL analysis and `appCpu` attribution
+
+For ETL files collected via WP8.1 WPR ([`phone_session_wpr_stop`](../../docs/tool/phone_session_wpr_stop.html)), Win10M Device Portal WPR ([`phone_session_portal_wpr_download`](../../docs/tool/phone_session_portal_wpr_download.html)), or extracted from `.vspx` via [`vs2015_trace_extract`](../../docs/tool/vs2015_trace_extract.html), run [`vs2015_perfview_report`](../../docs/tool/vs2015_perfview_report.html):
+
+```json
+{
+  "tracePath": "C:\\Traces\\capture.etl",
+  "analysis": "appCpu",
+  "packageFamilyName": "Example.App_8wekyb3d8bbwe",
+  "symbolPath": "C:\\Projects\\Example\\Release"
+}
+```
+
+`appCpu` attributes CPU samples by package identity and process instance, resolves native hotspots using matching local PDBs (GUID and age), and explicitly reports stack coverage and unresolved samples.
+
+## Related guides
+
+- [Debugging & PerfView MCP Solution](../../profiling/)
+- [Compatibility & verified boundaries](../../docs/compatibility.html)

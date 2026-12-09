@@ -1,0 +1,28 @@
+---
+title: MSBuild 14 MCP 服务与 VS2015 CLI 自动化
+description: 通过本地 stdio MCP 服务安全调用 MSBuild 14、devenv、VSTest、MSTest 与原生 VC/SDK 工具，支持 dryRun 预演与 ILogger 结构化编译诊断。
+---
+
+## 为什么需要独立的 MSBuild 14 MCP
+
+Visual Studio 2015（Toolset v140 / MSBuild 14）的命令行 switches 与现代 MSBuild/VS2022 存在差异，且若从新版 Developer Prompt 启动容易被错误的 `INCLUDE`/`LIB`/`PATH` 污染。VS2015 MCP 仅在受控子进程中加载 VS2015 开发环境，并通过 `ProcessStartInfo.ArgumentList` 字面量传参。
+
+## 核心 CLI 与诊断工具
+
+| 工具 | 用途 |
+| --- | --- |
+| [`vs2015_discover`](../docs/tool/vs2015_discover.html) | 发现 VS2015 安装来源、MSBuild 14 路径、VC/SDK 组件与缺失项 |
+| [`vs2015_inspect_solution`](../docs/tool/vs2015_inspect_solution.html) | 只读解析 `.sln` 中的真实项目名、配置和平台（不执行 imports） |
+| [`vs2015_tool_help`](../docs/tool/vs2015_tool_help.html) | 查询本机工具实际支持的命令行开关，避免套用现代文档参数 |
+| [`vs2015_msbuild`](../docs/tool/vs2015_msbuild.html) | 执行 MSBuild 14 构建、目标或 `/pp` 预处理，支持 `dryRun` 计划预览 |
+| [`vs2015_build_diagnostics`](../docs/tool/vs2015_build_diagnostics.html) / [`vs2015_diagnostics_read`](../docs/tool/vs2015_diagnostics_read.html) | 通过编译型 `ILogger` 持久化多节点错误、警告、行列号与慢目标耗时并分页读取 |
+| [`vs2015_devenv`](../docs/tool/vs2015_devenv.html) / [`vs2015_vstest`](../docs/tool/vs2015_vstest.html) / [`vs2015_mstest`](../docs/tool/vs2015_mstest.html) | IDE 项目系统命令行构建与新旧测试执行器 |
+| [`vs2015_native`](../docs/tool/vs2015_native.html) | 受控执行已发现的编译器、链接器与 SDK 原生工具 |
+
+## 使用建议
+
+1. 始终先调用 [`vs2015_discover`](../docs/tool/vs2015_discover.html) 与 [`vs2015_inspect_solution`](../docs/tool/vs2015_inspect_solution.html)。
+2. 首次执行构建先传 `"dryRun": true` 核对工具链路径与参数，再正式运行。
+3. 需要机器可读的错误与耗时统计时，优先使用 [`vs2015_build_diagnostics`](../docs/tool/vs2015_build_diagnostics.html)。
+
+延伸阅读：[命令行构建原版指南](../docs/guide-cli-guide.html) · [快速开始](../docs/quick-start.html)

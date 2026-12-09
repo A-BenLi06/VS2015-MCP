@@ -1,0 +1,40 @@
+---
+import Docs from '../../../layouts/Docs.astro';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../../lib/seo';
+import { fromBase, tutorialPath, tutorials } from '../../../lib/site';
+
+const title = 'Practical Tutorials';
+const currentPath = tutorialPath();
+const description = 'Step-by-step English guides for developing Windows Phone apps with Claude Code, automating Visual Studio 2015 via MCP, building legacy UWP/Metro apps, and profiling with CDB and PerfView.';
+const jsonLd = buildArticleJsonLd({
+  lang: 'en',
+  title,
+  description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: 'Home', url: `${CANONICAL_ORIGIN}/en/` },
+    { name: title, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
+---
+<Docs
+  {title}
+  fullTitle="Practical Tutorials · Visual Studio 2015 MCP Server"
+  {description}
+  {currentPath}
+  area="tutorials"
+  lang="en"
+  {jsonLd}
+>
+  <article class="prose">
+    <p>Follow these practical workflows to connect modern AI coding agents to Visual Studio 2015, MSBuild 14, legacy UWP / Windows 8.1 Metro projects, Windows Phone emulators, and offline diagnostic tools.</p>
+    <ul class="tutorial-list">
+      {tutorials.map((item) => (
+        <li class="tutorial-card">
+          <h2><a href={fromBase(tutorialPath(item.slug))}>{item.title}</a></h2>
+          <p>{item.summary}</p>
+        </li>
+      ))}
+    </ul>
+  </article>
+</Docs>

@@ -1,0 +1,29 @@
+---
+title: Windows Phone MCP & Emulator Automation
+description: Automate Windows Phone 8.1 and Windows 10 Mobile emulators with AI agents via XDE/CoreCon, persistent PhoneSession bindings, guest screenshots, pixel input, and Device Portal WPR.
+---
+
+## Why Windows Phone MCP?
+
+Visual Studio 2015 MCP Server provides dedicated **Windows Phone AI development** and **Windows Phone emulator automation** tools backed by a 32-bit Windows PowerShell 5.1 bridge that loads the native x86 .NET Framework XDE and CoreCon SDK assemblies. AI agents can discover, boot, deploy, drive, inspect XAML trees, and capture screenshots without brittle computer-use screen guessing.
+
+## Key Tool Groups
+
+| Workflow Stage | MCP Tools | Capabilities |
+| --- | --- | --- |
+| Discovery & lifecycle | [`phone_discover`](../docs/tool/phone_discover.html), [`phone_devices`](../docs/tool/phone_devices.html), [`phone_start`](../docs/tool/phone_start.html), [`phone_stop`](../docs/tool/phone_stop.html) | Enumerate installed XDE roots, deployment CLIs, Hyper-V VM GUIDs, and CoreCon devices |
+| Persistent session binding | [`phone_session_open`](../docs/tool/phone_session_open.html), [`phone_session_status`](../docs/tool/phone_session_status.html), [`phone_session_endpoint`](../docs/tool/phone_session_endpoint.html), [`phone_session_close`](../docs/tool/phone_session_close.html) | Pin XDE PID, start time, Hyper-V VM GUID, and CoreCon device identity against drift |
+| Deployment & input verification | [`phone_deploy`](../docs/tool/phone_deploy.html), [`phone_apps`](../docs/tool/phone_apps.html), [`phone_session_input`](../docs/tool/phone_session_input.html), [`phone_session_screenshot`](../docs/tool/phone_session_screenshot.html) | Deploy WP8.1 / Win10M packages, send guest-pixel taps/keys, and verify with PNG screenshots |
+| Guest IDE & WinRT XAML | [`phone_session_ide`](../docs/tool/phone_session_ide.html), [`vs2015_ide_xaml_tree`](../docs/tool/vs2015_ide_xaml_tree.html), [`vs2015_ide_xaml_action`](../docs/tool/vs2015_ide_xaml_action.html) | Route allowlisted IDE build/debug calls and inspect or invoke live WinRT XAML controls |
+| Guest WPR & Device Portal | [`phone_session_wpr_start`](../docs/tool/phone_session_wpr_start.html), [`phone_session_portal_connect`](../docs/tool/phone_session_portal_connect.html), [`phone_session_portal_wpr_download`](../docs/tool/phone_session_portal_wpr_download.html) | Capture WP8.1 guest WPR ETLs or connect to Win10M Device Portal over HTTPS and download traces |
+
+## Verified Scope & Boundaries
+
+- **Verified**: WP8.1 and Win10M 14393 builds, deployment, guest pixel input, PNG screenshots, breakpoints, simultaneous dual sessions, WP8.1 guest WPR ETL capture/parsing, and Win10M 14393 Device Portal non-persistent pairing + HTTPS WPR trace download.
+- **Known limits**: Generic touch swipes in the Win10M shell did not pass verification; phone managed heap, CLR/JIT, and OS symbol coverage remain unverified.
+
+## Next Steps
+
+- Tutorial: [How to Develop Windows Phone Apps with Claude Code](../tutorials/windows-phone-apps-with-claude-code/)
+- Tutorial: [Automating Windows Phone Emulators without Computer Use](../tutorials/windows-phone-emulators-without-computer-use/)
+- Tool Directory: [Browse all 94 MCP tools](../docs/tools.html)

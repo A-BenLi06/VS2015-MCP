@@ -1,0 +1,42 @@
+---
+title: How to Automate Visual Studio 2015 with MCP
+description: Attach AI agents to a running Visual Studio 2015 instance over ROT without a VSIX plugin, apply SHA-256 buffer edits, run IDE builds, and step through breakpoints.
+---
+
+## 1. Attach to a running Visual Studio 2015 instance
+
+VS2015 MCP connects to running instances through an on-demand x86 .NET Framework STA bridge (`Vs2015.IdeBridge.exe`) using EnvDTE—no VSIX extension is required. Both Visual Studio 2015 and your MCP client must run under the same user and integrity level.
+
+1. Call [`vs2015_instances`](../../docs/tool/vs2015_instances.html) with `{}` to read `processId` and `startTimeUtc` from the Running Object Table (ROT).
+2. Call [`vs2015_attach`](../../docs/tool/vs2015_attach.html) to obtain an exclusive `sessionId` lease:
+
+```json
+{
+  "processId": 12340,
+  "expectedStartTimeUtc": "2026-12-09T12:00:00.0000000Z"
+}
+```
+
+## 2. Inspect solution state and edit text buffers safely
+
+Check the loaded solution, active configuration, platform, and startup projects with [`vs2015_solution_status`](../../docs/tool/vs2015_solution_status.html). To edit code inside the IDE buffer without clobbering unsaved work:
+
+1. List open buffers with [`vs2015_documents`](../../docs/tool/vs2015_documents.html) or open a file via [`vs2015_document_open`](../../docs/tool/vs2015_document_open.html).
+2. Read text and its SHA-256 hash using [`vs2015_document_read`](../../docs/tool/vs2015_document_read.html).
+3. Apply atomic range edits with [`vs2015_document_edit`](../../docs/tool/vs2015_document_edit.html) (passing the expected SHA-256) and explicitly save with [`vs2015_document_save`](../../docs/tool/vs2015_document_save.html).
+
+## 3. Drive event-based IDE builds and inspect Error List
+
+Start a build with [`vs2015_build_active`](../../docs/tool/vs2015_build_active.html), poll or wait via [`vs2015_build_status`](../../docs/tool/vs2015_build_status.html), reconcile idle completion if needed via [`vs2015_build_reconcile`](../../docs/tool/vs2015_build_reconcile.html), and read structured Error List items and Output panes with [`vs2015_ide_errors_output`](../../docs/tool/vs2015_ide_errors_output.html).
+
+## 4. Manage breakpoints, step, and evaluate expressions
+
+- Set or remove session-isolated breakpoints using [`vs2015_ide_debug_breakpoints`](../../docs/tool/vs2015_ide_debug_breakpoints.html).
+- Step, continue, or break using [`vs2015_ide_debug_control`](../../docs/tool/vs2015_ide_debug_control.html) and wait for pause events via [`vs2015_ide_debug_wait`](../../docs/tool/vs2015_ide_debug_wait.html).
+- Inspect threads, frames, and locals with [`vs2015_ide_debug_inspect`](../../docs/tool/vs2015_ide_debug_inspect.html) and evaluate expressions explicitly with [`vs2015_ide_debug_evaluate`](../../docs/tool/vs2015_ide_debug_evaluate.html).
+- Always release your lease with [`vs2015_detach`](../../docs/tool/vs2015_detach.html) when done.
+
+## Related guides
+
+- [Visual Studio DTE MCP Solution](../../ide-automation/)
+- [Troubleshooting IDE interruptions](../../docs/troubleshooting.html)

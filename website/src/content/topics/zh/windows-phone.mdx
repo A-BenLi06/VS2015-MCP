@@ -1,0 +1,37 @@
+---
+title: Windows Phone MCP 与模拟器自动化
+description: 使用 VS2015 MCP 驱动 Windows Phone 8.1 与 Windows 10 Mobile XDE/CoreCon 模拟器：设备发现、持久会话、客体截图、像素输入、XAML 树操作与 Device Portal WPR。
+---
+
+## 核心能力与差异化
+
+VS2015 MCP 通过独立的 32 位 Windows PowerShell 5.1 进程加载本机 x86 .NET Framework XDE 与 CoreCon 程序集，让 AI Agent 能够以确定性工具调用操控 **Windows Phone 8.1** 与 **Windows 10 Mobile** 模拟器，而无需依赖脆弱的视觉桌面模拟。
+
+## 关键工具链
+
+| 阶段 | MCP 工具 | 能力说明 |
+| --- | --- | --- |
+| 发现与启停 | [`phone_discover`](../docs/tool/phone_discover.html)、[`phone_devices`](../docs/tool/phone_devices.html)、[`phone_start`](../docs/tool/phone_start.html)、[`phone_stop`](../docs/tool/phone_stop.html) | 枚举 XDE、部署工具、Hyper-V VM GUID 与 CoreCon 目标 |
+| 持久会话绑定 | [`phone_session_open`](../docs/tool/phone_session_open.html)、[`phone_session_status`](../docs/tool/phone_session_status.html)、[`phone_session_endpoint`](../docs/tool/phone_session_endpoint.html)、[`phone_session_close`](../docs/tool/phone_session_close.html) | 固定 XDE PID、启动时间、VM GUID 与 CoreCon 身份，避免操作错实例 |
+| 部署与输入验证 | [`phone_deploy`](../docs/tool/phone_deploy.html)、[`phone_apps`](../docs/tool/phone_apps.html)、[`phone_session_input`](../docs/tool/phone_session_input.html)、[`phone_session_screenshot`](../docs/tool/phone_session_screenshot.html) | 部署 WP8.1 / Win10M 包，发送客体像素触控/按键并拉取 PNG 截图校验 |
+| 客体 XAML 与 IDE | [`phone_session_ide`](../docs/tool/phone_session_ide.html)、[`vs2015_ide_xaml_tree`](../docs/tool/vs2015_ide_xaml_tree.html)、[`vs2015_ide_xaml_action`](../docs/tool/vs2015_ide_xaml_action.html) | 路由 IDE 构建/调试，检查 WinRT XAML 视觉树并触发节点动作 |
+| 客体 WPR 采集 | [`phone_session_wpr_start`](../docs/tool/phone_session_wpr_start.html)、[`phone_session_portal_connect`](../docs/tool/phone_session_portal_connect.html)、[`phone_session_portal_wpr_download`](../docs/tool/phone_session_portal_wpr_download.html) | WP8.1 CoreCon WPR 采集与 Win10M Device Portal HTTPS 采集下载 |
+
+## 典型会话流程
+
+```json
+{
+  "device": "Emulator 8.1 WVGA 4 inch 512MB",
+  "coreConDeviceId": "<from phone_devices>",
+  "localeId": 1033
+}
+```
+
+传入 [`phone_session_open`](../docs/tool/phone_session_open.html) 后，后续 [`phone_session_input`](../docs/tool/phone_session_input.html) 与 [`phone_session_screenshot`](../docs/tool/phone_session_screenshot.html) 会复用同一控制句柄并在关闭时释放按键。
+
+## 已验证范围与限制
+
+- **已验证**：WP8.1 与 Win10M 14393 的构建、部署、客体像素输入、截图、断点与双会话并行；WP8.1 客体 WPR ETL 采集与 Win10M 14393 Device Portal 非持久配对及 HTTPS WPR 下载。
+- **已知边界**：通用 Win10M shell 触摸滑动未通过验证；手机托管堆、CLR/JIT 与系统符号覆盖仍未验证。
+
+延伸阅读：[手机模拟器原版指南](../docs/guide-phone-guide.html) · [手机客体性能实测](../docs/guide-mobile-performance.html) · [English Tutorial: Windows Phone with Claude Code](../en/tutorials/windows-phone-apps-with-claude-code/)

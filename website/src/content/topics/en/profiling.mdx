@@ -1,0 +1,17 @@
+---
+title: Debugging, Profiling & PerfView MCP
+description: Analyze offline CDB dumps with SOS heaps, sample CPU/memory/CLR counters, compare historical runs, and run PerfView appCpu ETL hotspot attribution on legacy Windows apps.
+---
+
+## Three-Layer Diagnostics & Profiling Stack
+
+1. **Command-Line Debugging (CDB)**: Discover debuggers with [`vs2015_debug_discover`](../docs/tool/vs2015_debug_discover.html), inspect offline dumps and Framework SOS heap statistics with [`vs2015_debug_dump`](../docs/tool/vs2015_debug_dump.html), capture noninvasive process snapshots with [`vs2015_debug_snapshot`](../docs/tool/vs2015_debug_snapshot.html) or loader-breakpoint snapshots with [`vs2015_debug_launch_snapshot`](../docs/tool/vs2015_debug_launch_snapshot.html), or launch interactive debugging via [`vs2015_debug_ide_launch`](../docs/tool/vs2015_debug_ide_launch.html).
+2. **Process Sampling & Historical Comparisons**: Discover host PIDs via [`vs2015_processes`](../docs/tool/vs2015_processes.html), capture CPU/memory/CLR counters via [`vs2015_profile_sample`](../docs/tool/vs2015_profile_sample.html), align action windows via [`vs2015_record_action`](../docs/tool/vs2015_record_action.html) and [`vs2015_profile_summary`](../docs/tool/vs2015_profile_summary.html), and compare baselines with [`vs2015_profile_compare`](../docs/tool/vs2015_profile_compare.html).
+3. **PerfView Offline ETL & Hotspot Attribution**: Safely extract VSPX/ETL.zip traces with [`vs2015_trace_extract`](../docs/tool/vs2015_trace_extract.html) and run [`vs2015_perfview_report`](../docs/tool/vs2015_perfview_report.html) (`cpuStacks`, `cpuCsv`, `gcStats`, `eventsXml`, and **`appCpu`** for package-bound native PDB hotspot symbolization and stack coverage reporting).
+
+## Scope & Evidence Boundaries
+
+- Host PID sampling measures Windows host processes (sampling `XDE.exe` does not represent guest phone app CPU); use [`phone_session_wpr_start`](../docs/tool/phone_session_wpr_start.html) or [`phone_session_portal_wpr_start`](../docs/tool/phone_session_portal_wpr_start.html) for phone guest ETLs.
+- Helper scripts `Get-PerfView.ps1 -Version 4.0.0` and `Get-WindowsDebugger.ps1` fetch Microsoft-signed PerfView and CDB into isolated user directories. Elevated live VSPerf capture remains unverified on the test workstation.
+
+Tutorial: [Debugging and Profiling Legacy Windows Apps with AI](../tutorials/debugging-and-profiling-legacy-windows-apps-with-ai/)
