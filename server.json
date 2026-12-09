@@ -1,0 +1,70 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.A-BenLi06/visual-studio-2015-mcp",
+  "title": "Visual Studio 2015 MCP Server",
+  "description": "Visual Studio 2015, MSBuild 14, UWP & Windows Phone emulator automation for AI agents (94 tools).",
+  "version": "0.5.0",
+  "websiteUrl": "https://vs2015mcp.benli06.site/en/",
+  "repository": {
+    "url": "https://github.com/A-BenLi06/VS2015-MCP",
+    "source": "github",
+    "id": "1461354566",
+    "subfolder": "visual-studio-2015-mcp"
+  },
+  "icons": [
+    {
+      "src": "https://vs2015mcp.benli06.site/logo.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "visual-studio-2015-mcp",
+      "version": "0.5.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "VS2015_MCP_PWSH",
+          "description": "Path to PowerShell 7 (pwsh.exe).",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "VS2015_MCP_ROOT",
+          "description": "Visual Studio 2015 installation root directory.",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "VS2015_MCP_HISTORY",
+          "description": "Directory for run history and diagnostic artifacts.",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "VS2015_MCP_PERFVIEW",
+          "description": "Optional path to PerfView.exe for offline ETL analysis.",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "VS2015_MCP_DEBUGGER_ROOT",
+          "description": "Optional directory containing CDB / Windows Debuggers.",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

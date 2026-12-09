@@ -1,10 +1,60 @@
 {
   "name": "visual-studio-2015-mcp",
   "version": "0.5.0",
-  "private": true,
-  "description": "Local MCP tools for Visual Studio 2015 using PowerShell 7",
+  "mcpName": "io.github.A-BenLi06/visual-studio-2015-mcp",
+  "description": "MCP server for Visual Studio 2015, MSBuild 14, UWP, and Windows Phone emulator automation. Build, debug, deploy, and profile legacy Windows apps with AI agents.",
+  "license": "MIT",
+  "homepage": "https://vs2015mcp.benli06.site/en/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/A-BenLi06/VS2015-MCP.git",
+    "directory": "visual-studio-2015-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/A-BenLi06/VS2015-MCP/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "visual-studio-2015",
+    "vs2015",
+    "msbuild",
+    "windows-phone",
+    "windows-phone-8-1",
+    "windows-10-mobile",
+    "uwp",
+    "metro",
+    "ide-automation",
+    "emulator",
+    "debugging",
+    "perfview",
+    "ai-agents"
+  ],
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "visual-studio-2015-mcp": "src/server.mjs",
+    "vs2015-mcp": "src/server.mjs"
+  },
+  "files": [
+    "src/",
+    "scripts/",
+    "!scripts/Test-*.ps1",
+    "!scripts/validate-mobile-portal.mjs",
+    "ide-bridge/",
+    "logger/",
+    "docs/",
+    "!docs/review-followup.md",
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test test/*.test.mjs",
