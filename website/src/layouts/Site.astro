@@ -9,43 +9,177 @@ import '../styles/phone.css';
 import Icon from '../components/Icon.astro';
 import PhoneNavigation from '../components/PhoneNavigation';
 import ThemeSwitch from '../components/ThemeSwitch';
-import { docsPath, featuresPath, fromBase, installPath, navigation, productName, projectLinks, repository, toolsPath } from '../lib/site';
-import type { SiteArea } from '../lib/site';
+import {
+  alternatePairFor,
+  canonicalUrlFor,
+  IS_MIRROR_MODE,
+  normalizeCanonicalPath,
+  ogImageFor,
+  type Locale,
+} from '../lib/seo';
+import {
+  changelogPath,
+  docsPath,
+  featuresPath,
+  fromBase,
+  getNavigation,
+  getProjectLinks,
+  installPath,
+  productName,
+  repository,
+  toolsPath,
+  topicPath,
+  tutorialPath,
+  withLocale,
+  type SiteArea,
+} from '../lib/site';
 
 interface Props {
   title?: string;
+  fullTitle?: string;
   description?: string;
   area?: SiteArea;
+  lang?: Locale;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  alternateHref?: string;
 }
-const { title, description, area = 'docs' } = Astro.props;
-const pageTitle = title ? `${title} · ${productName}` : `${productName} · 连接 Visual Studio 2015`;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const activePath = Astro.url.pathname;
-const phoneGroups = [
-  { key: 'home', label: '概览', links: [{ label: '首页', href: fromBase() }, { label: '快速开始', href: fromBase(docsPath) }] },
-  { key: 'features', label: '功能', links: [{ label: '核心能力', href: fromBase(featuresPath) }, ...projectLinks.slice(0, 2).map(({ title, href }) => ({ label: title, href: fromBase(href) }))] },
-  { key: 'docs', label: '文档', links: [
-    { label: '使用文档', href: fromBase(docsPath) },
-    { label: '安装与配置', href: fromBase(installPath) },
-    { label: '工具参考', href: fromBase(toolsPath) },
-    { label: '更新日志', href: fromBase(projectLinks[2].href) },
-  ] },
-].map((group) => ({ ...group, links: group.links.map((link) => ({ ...link, current: link.href === activePath })) }));
-const commands = { docs: fromBase(docsPath), tools: fromBase(toolsPath), github: repository };
+
+const {
+  title,
+  fullTitle,
+  description = '',
+  area = 'docs',
+  lang = 'zh-CN',
+  ogType = 'website',
+  jsonLd,
+  alternateHref,
+} = Astro.props;
+
+const isEn = lang === 'en';
+const pageTitle = fullTitle ?? (
+  title
+    ? `${title} · ${productName}`
+    : isEn
+      ? `${productName} Server · Visual Studio 2015, MSBuild 14 & Windows Phone Automation`
+      : `${productName} · 连接 Visual Studio 2015`
+);
+
+const cleanPath = normalizeCanonicalPath(Astro.url.pathname, import.meta.env.BASE_URL);
+const canonicalUrl = canonicalUrlFor(Astro.url.pathname, import.meta.env.BASE_URL);
+const pair = alternatePairFor(cleanPath);
+const og = ogImageFor(lang);
+
+const navLinks = getNavigation(lang);
+const projLinks = getProjectLinks(lang);
+const activeNormalized = Astro.url.pathname.replace(/\/index\.html$/u, '/') || '/';
+
+const switchHref = alternateHref
+  ?? (pair
+    ? fromBase(new URL(isEn ? pair.zh : pair.en).pathname.replace(/^\//u, ''))
+    : fromBase(isEn ? '' : 'en/'));
+const switchLabel = isEn ? '中文' : 'English';
+
+const localizedDocsPath = withLocale(docsPath, lang);
+const localizedInstallPath = withLocale(installPath, lang);
+const localizedToolsPath = withLocale(toolsPath, lang);
+const localizedFeaturesPath = withLocale(featuresPath, lang);
+const localizedChangelogPath = withLocale(changelogPath, lang);
+
+const phoneGroups = (
+  isEn
+    ? [
+        { key: 'home', label: 'Overview', links: [{ label: 'Home', href: fromBase(withLocale('', 'en')) }, { label: 'Quick Start', href: fromBase(localizedDocsPath) }, { label: 'Tutorials', href: fromBase(tutorialPath()) }] },
+        { key: 'features', label: 'Solutions', links: [
+          { label: 'Features', href: fromBase(localizedFeaturesPath) },
+          { label: 'Windows Phone', href: fromBase(topicPath('windows-phone', 'en')) },
+          { label: 'UWP & Metro', href: fromBase(topicPath('uwp', 'en')) },
+          { label: 'MSBuild 14', href: fromBase(topicPath('msbuild', 'en')) },
+          { label: 'IDE DTE', href: fromBase(topicPath('ide-automation', 'en')) },
+          { label: 'Profiling', href: fromBase(topicPath('profiling', 'en')) },
+        ] },
+        { key: 'docs', label: 'Docs', links: [
+          { label: 'Quick Start', href: fromBase(localizedDocsPath) },
+          { label: 'Installation', href: fromBase(localizedInstallPath) },
+          { label: 'Tools (94)', href: fromBase(localizedToolsPath) },
+          { label: 'Changelog', href: fromBase(localizedChangelogPath) },
+        ] },
+      ]
+    : [
+        { key: 'home', label: '概览', links: [{ label: '首页', href: fromBase() }, { label: '快速开始', href: fromBase(localizedDocsPath) }, { label: 'English', href: switchHref }] },
+        { key: 'features', label: '功能', links: [
+          { label: '核心能力', href: fromBase(localizedFeaturesPath) },
+          { label: 'Windows Phone', href: fromBase(topicPath('windows-phone', 'zh-CN')) },
+          { label: 'MSBuild 14', href: fromBase(topicPath('msbuild', 'zh-CN')) },
+          ...projLinks.slice(0, 2).map(({ title: label, href }) => ({ label, href: fromBase(href) })),
+        ] },
+        { key: 'docs', label: '文档', links: [
+          { label: '使用文档', href: fromBase(localizedDocsPath) },
+          { label: '安装与配置', href: fromBase(localizedInstallPath) },
+          { label: '工具参考', href: fromBase(localizedToolsPath) },
+          { label: '更新日志', href: fromBase(localizedChangelogPath) },
+        ] },
+      ]
+).map((group) => ({
+  ...group,
+  links: group.links.map((link) => ({ ...link, current: link.href === activeNormalized })),
+}));
+
+const commands = {
+  docs: fromBase(localizedDocsPath),
+  tools: fromBase(localizedToolsPath),
+  github: repository,
+  langUrl: switchHref,
+};
+const selectedPhoneGroup = area === 'tools' || area === 'tutorials'
+  ? 'docs'
+  : area === 'solutions'
+    ? 'features'
+    : area;
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content={IS_MIRROR_MODE ? 'noindex, follow' : 'index, follow'} />
     <meta name="theme-color" content="#68217a" />
+    <link rel="canonical" href={canonicalUrl} />
+    {pair && (
+      <>
+        <link rel="alternate" hreflang="zh-CN" href={pair.zh} />
+        <link rel="alternate" hreflang="en" href={pair.en} />
+        <link rel="alternate" hreflang="x-default" href={pair.xDefault} />
+      </>
+    )}
+    <meta property="og:site_name" content="Visual Studio 2015 MCP" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={isEn ? 'en_US' : 'zh_CN'} />
+    {pair && <meta property="og:locale:alternate" content={isEn ? 'zh_CN' : 'en_US'} />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={og.url} />
+    <meta property="og:image:width" content={og.width} />
+    <meta property="og:image:height" content={og.height} />
+    <meta property="og:image:alt" content={og.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og.url} />
+    <meta name="twitter:image:alt" content={og.alt} />
     <link rel="icon" type="image/png" href={logo.src} />
+    {IS_MIRROR_MODE && <meta http-equiv="refresh" content={`0; url=${canonicalUrl}`} />}
+    {IS_MIRROR_MODE && (
+      <script is:inline define:vars={{ canonicalUrl }}>
+        if (window.location.origin !== new URL(canonicalUrl).origin) {
+          window.location.replace(canonicalUrl + window.location.search + window.location.hash);
+        }
+      </script>
+    )}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>
       (function () {
         var choice;
@@ -56,44 +190,55 @@ const commands = { docs: fromBase(docsPath), tools: fromBase(toolsPath), github:
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">跳转到内容</a>
+    <a class="skip-link" href="#main-content">{isEn ? 'Skip to content' : '跳转到内容'}</a>
     <header class="desktop-nav">
       <div class="shell product-nav">
-        <a class="brand" href={fromBase()}><img src={logo.src} width="34" height="34" alt="" />{productName}</a>
-        <nav aria-label="主导航">
-          {navigation.map((link) => (
+        <a class="brand" href={fromBase(withLocale('', lang))}><img src={logo.src} width="34" height="34" alt="" />{productName}</a>
+        <nav aria-label={isEn ? 'Main navigation' : '主导航'}>
+          {navLinks.map((link) => (
             <a href={fromBase(link.href)} aria-current={link.area === area ? 'page' : undefined}>{link.title}</a>
           ))}
         </nav>
         <div class="nav-actions">
+          <a class="nav-lang" href={switchHref} hreflang={isEn ? 'zh-CN' : 'en'}>{switchLabel}</a>
           <a href={repository}>GitHub</a>
-          <ThemeSwitch client:media="(min-width: 721px)" />
+          <ThemeSwitch client:media="(min-width: 721px)" lang={lang} />
         </div>
       </div>
     </header>
     <header class="metro-phone-shell">
       <div class="metro-phone-fallback">
-        <a class="brand" href={fromBase()}><img src={logo.src} width="30" height="30" alt="" />{productName}</a>
-        <nav aria-label="站点导航">{navigation.map((link) => <a href={fromBase(link.href)} aria-current={link.area === area ? 'page' : undefined}>{link.title}</a>)}</nav>
-        <div class="phone-fallback-commands" aria-label="手机命令栏">
-          <a href={commands.docs}><Icon name="document" size={20} />文档</a>
-          <a href={commands.tools}><Icon name="terminal" size={20} />工具</a>
+        <a class="brand" href={fromBase(withLocale('', lang))}><img src={logo.src} width="30" height="30" alt="" />{productName}</a>
+        <nav aria-label={isEn ? 'Site navigation' : '站点导航'}>
+          {navLinks.map((link) => <a href={fromBase(link.href)} aria-current={link.area === area ? 'page' : undefined}>{link.title}</a>)}
+          <a href={switchHref} hreflang={isEn ? 'zh-CN' : 'en'}>{switchLabel}</a>
+        </nav>
+        <div class="phone-fallback-commands" aria-label={isEn ? 'Phone command bar' : '手机命令栏'}>
+          <a href={commands.docs}><Icon name="document" size={20} />{isEn ? 'Docs' : '文档'}</a>
+          <a href={commands.tools}><Icon name="terminal" size={20} />{isEn ? 'Tools' : '工具'}</a>
           <a href={commands.github}>GitHub</a>
         </div>
       </div>
-      <PhoneNavigation client:media="(max-width: 720px)" groups={phoneGroups}
-        selected={area === 'tools' ? 'docs' : area} appBar={commands} title={productName} />
+      <PhoneNavigation
+        client:media="(max-width: 720px)"
+        groups={phoneGroups}
+        selected={selectedPhoneGroup}
+        appBar={commands}
+        title={productName}
+        lang={lang}
+      />
     </header>
     <slot />
     <footer class="shell site-footer">
-      <nav class="desktop-appbar" aria-label="项目命令栏">
-        {projectLinks.map(({ title, href, icon }) => <a href={fromBase(href)}><Icon name={icon} size={23} />{title}</a>)}
+      <nav class="desktop-appbar" aria-label={isEn ? 'Project command bar' : '项目命令栏'}>
+        {projLinks.map(({ title: label, href, icon }) => <a href={fromBase(href)}><Icon name={icon} size={23} />{label}</a>)}
         <a href={repository}><Icon name="code" size={23} />GitHub</a>
       </nav>
       <div class="footer-inner">
-        <span>{productName} · 开源 MCP 服务</span>
-        <a href={`${repository}/blob/main/LICENSE`}>MIT 许可证</a>
-        <a href={fromBase('docs/licenses.html')}>第三方声明</a>
+        <span>{productName} · {isEn ? 'Open-source MCP Server' : '开源 MCP 服务'}</span>
+        <a href={`${repository}/blob/main/LICENSE`}>{isEn ? 'MIT License' : 'MIT 许可证'}</a>
+        <a href={fromBase(withLocale('docs/licenses.html', lang))}>{isEn ? 'Third-party Notices' : '第三方声明'}</a>
+        <a href={switchHref} hreflang={isEn ? 'zh-CN' : 'en'}>{isEn ? '简体中文版' : 'English'}</a>
       </div>
     </footer>
   </body>

@@ -1,10 +1,15 @@
 ---
 import Icon from './Icon.astro';
-import { features } from '../lib/features';
+import { getFeatures } from '../lib/features';
+import type { Locale } from '../lib/seo';
 import { fromBase } from '../lib/site';
+
+interface Props { lang?: Locale }
+const { lang = 'zh-CN' } = Astro.props;
+const items = getFeatures(lang);
 ---
 <div class="metro-tiles">
-  {features.map((feature) => (
+  {items.map((feature) => (
     <a class:list={['metro-tile', `tile-${feature.tone}`]} href={fromBase(feature.href)}>
       <Icon name={feature.icon} size={56} />
       <h3>{feature.title}</h3>

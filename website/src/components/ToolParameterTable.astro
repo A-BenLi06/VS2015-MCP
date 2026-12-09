@@ -1,28 +1,37 @@
 ---
 import { schemaLimits, schemaType } from '../lib/catalog';
 import type { JsonSchema } from '../lib/catalog';
+import type { Locale } from '../lib/seo';
 
 interface Props {
   schema: JsonSchema;
   label: string;
+  lang?: Locale;
 }
-const { schema, label } = Astro.props;
+const { schema, label, lang = 'zh-CN' } = Astro.props;
 const parameters = Object.entries(schema.properties ?? {});
+const isEn = lang === 'en';
 ---
 {parameters.length ? (
   <div class="table-scroll" tabindex="0" role="region" aria-label={label}>
     <table class="tool-param-table">
       <thead>
-        <tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">默认值</th><th scope="col">说明与限制</th></tr>
+        <tr>
+          <th scope="col">{isEn ? 'Field' : '字段'}</th>
+          <th scope="col">{isEn ? 'Type' : '类型'}</th>
+          <th scope="col">{isEn ? 'Required' : '必填'}</th>
+          <th scope="col">{isEn ? 'Default' : '默认值'}</th>
+          <th scope="col">{isEn ? 'Description & Constraints' : '说明与限制'}</th>
+        </tr>
       </thead>
       <tbody>
         {parameters.map(([name, field]) => {
-          const limits = schemaLimits(field);
+          const limits = schemaLimits(field, lang);
           return (
             <tr>
               <th scope="row"><code>{name}</code></th>
-              <td><code>{schemaType(field)}</code></td>
-              <td>{schema.required?.includes(name) ? '是' : '否'}</td>
+              <td><code>{schemaType(field, lang)}</code></td>
+              <td>{schema.required?.includes(name) ? (isEn ? 'Yes' : '是') : (isEn ? 'No' : '否')}</td>
               <td>{Object.hasOwn(field, 'default') ? <code>{JSON.stringify(field.default)}</code> : '—'}</td>
               <td>
                 {field.description && <span lang="en">{field.description}</span>}
@@ -35,4 +44,4 @@ const parameters = Object.entries(schema.properties ?? {});
       </tbody>
     </table>
   </div>
-) : <p>此工具无需参数。</p>}
+) : <p>{isEn ? 'This tool takes no parameters.' : '此工具无需参数。'}</p>}

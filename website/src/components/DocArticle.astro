@@ -1,14 +1,20 @@
 ---
 import Docs from '../layouts/Docs.astro';
+import type { Locale } from '../lib/seo';
 
 interface Props {
   doc: { title: string; description?: string; intro: string; sections: { id: string; title: string; body: string }[] };
   currentPath: string;
   documentUrl?: string;
+  lang?: Locale;
+  fullTitle?: string;
+  jsonLd?: Record<string, unknown>;
+  alternateHref?: string;
 }
-const { doc, currentPath, documentUrl } = Astro.props;
+const { doc, currentPath, documentUrl, lang = 'zh-CN', fullTitle, jsonLd, alternateHref } = Astro.props;
+const isEn = lang === 'en';
 ---
-<Docs title={doc.title} description={doc.description} {currentPath} sections={doc.sections}>
+<Docs title={doc.title} {fullTitle} description={doc.description} {currentPath} sections={doc.sections} {lang} {jsonLd} {alternateHref}>
   <article class="prose">
     {doc.intro && <Fragment set:html={doc.intro} />}
     {doc.sections.map(({ id, title, body }) => (
@@ -17,6 +23,6 @@ const { doc, currentPath, documentUrl } = Astro.props;
         <Fragment set:html={body} />
       </section>
     ))}
-    {documentUrl && <p class="source-note"><a href={documentUrl}>在 GitHub 查看本指南原文</a></p>}
+    {documentUrl && <p class="source-note"><a href={documentUrl}>{isEn ? 'View source on GitHub' : '在 GitHub 查看本指南原文'}</a></p>}
   </article>
 </Docs>

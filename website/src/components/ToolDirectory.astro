@@ -1,21 +1,26 @@
 ---
 import ToolFilter from './ToolFilter';
 import { toolPath, type ReferenceTool } from '../lib/catalog';
+import type { Locale } from '../lib/seo';
 import { fromBase } from '../lib/site';
 
-interface Props { tools: ReferenceTool[] }
-const { tools } = Astro.props;
+interface Props { tools: ReferenceTool[]; lang?: Locale }
+const { tools, lang = 'zh-CN' } = Astro.props;
 const listId = 'tool-directory';
+const isEn = lang === 'en';
 ---
 <div class="tool-directory">
-  <ToolFilter listId={listId} total={tools.length} client:idle />
+  <ToolFilter listId={listId} total={tools.length} lang={lang} client:idle />
   <ul class="tool-card-list" id={listId}>
-    {tools.map((tool) => (
-      <li class="tool-card" id={tool.name}
-          data-tool-search={`${tool.name} ${tool.summary} ${tool.description}`}>
-        <h2><a href={fromBase(toolPath(tool.name))}><code>{tool.name}</code></a></h2>
-        <p lang={tool.summary === tool.description ? 'en' : undefined}>{tool.summary}</p>
-      </li>
-    ))}
+    {tools.map((tool) => {
+      const text = isEn ? tool.summaryEn : tool.summaryZh;
+      return (
+        <li class="tool-card" id={tool.name}
+            data-tool-search={`${tool.name} ${tool.summaryZh} ${tool.summaryEn} ${tool.description}`}>
+          <h2><a href={fromBase(toolPath(tool.name, lang))}><code>{tool.name}</code></a></h2>
+          <p lang={isEn || text === tool.description ? 'en' : undefined}>{text}</p>
+        </li>
+      );
+    })}
   </ul>
 </div>

@@ -52,6 +52,7 @@
   .metro-tile h3 { font-size: 1.18rem; }
   .metro-tile p { font-size: .88rem; }
   .feature-details { columns: 1; }
+  .topic-grid { grid-template-columns: 1fr; }
   .desktop-appbar a { padding: .35rem .5rem; }
   .desktop-appbar a + a { border: 0; }
   .desktop-appbar svg { width: 18px; }

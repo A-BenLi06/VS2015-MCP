@@ -1,44 +1,62 @@
 ---
 import Site from './Site.astro';
 import DocumentationLinks from '../components/DocumentationLinks.astro';
-import { docsPath, fromBase } from '../lib/site';
-import type { SiteArea } from '../lib/site';
+import type { Locale } from '../lib/seo';
+import { docsPath, fromBase, withLocale, type SiteArea } from '../lib/site';
 
 interface Props {
   title: string;
+  fullTitle?: string;
   description?: string;
   currentPath: string;
   sections?: { id: string; title: string }[];
   area?: SiteArea;
+  lang?: Locale;
+  jsonLd?: Record<string, unknown>;
+  alternateHref?: string;
 }
-const { title, description, currentPath, sections = [], area = 'docs' } = Astro.props;
+
+const {
+  title,
+  fullTitle,
+  description,
+  currentPath,
+  sections = [],
+  area = 'docs',
+  lang = 'zh-CN',
+  jsonLd,
+  alternateHref,
+} = Astro.props;
+
+const isEn = lang === 'en';
+const rootDocsPath = withLocale(docsPath, lang);
 ---
-<Site {title} {description} {area}>
+<Site {title} {fullTitle} {description} {area} {lang} ogType="article" {jsonLd} {alternateHref}>
   <div class="docs-shell">
-    <nav class="docs-sidebar" aria-label="文档导航">
-      <p class="sidebar-title">开发者文档</p>
-      <DocumentationLinks {currentPath} />
+    <nav class="docs-sidebar" aria-label={isEn ? 'Documentation navigation' : '文档导航'}>
+      <p class="sidebar-title">{isEn ? 'Documentation' : '开发者文档'}</p>
+      <DocumentationLinks {currentPath} {lang} />
     </nav>
     <details class="docs-mobile-sidebar">
-      <summary>文档目录</summary>
-      <nav aria-label="文档导航"><DocumentationLinks {currentPath} /></nav>
+      <summary>{isEn ? 'Documentation Menu' : '文档目录'}</summary>
+      <nav aria-label={isEn ? 'Documentation navigation' : '文档导航'}><DocumentationLinks {currentPath} {lang} /></nav>
     </details>
     <main id="main-content" class="doc-main">
       <header class="doc-heading">
-        {currentPath !== docsPath && <a class="doc-breadcrumb" href={fromBase(docsPath)}>使用文档</a>}
+        {currentPath !== rootDocsPath && <a class="doc-breadcrumb" href={fromBase(rootDocsPath)}>{isEn ? 'Documentation' : '使用文档'}</a>}
         <h1 data-metro-enter>{title}</h1>
         {description && <p>{description}</p>}
       </header>
       {sections.length > 0 && <details class="doc-inline-outline">
-        <summary>本页内容</summary>
-        <ul>{sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
+        <summary>{isEn ? 'On this page' : '本页内容'}</summary>
+        <ul>{sections.map(({ id, title: heading }) => <li><a href={`#${id}`}>{heading}</a></li>)}</ul>
       </details>}
       <slot />
     </main>
     <aside class="doc-outline">
-      {sections.length > 0 && <nav aria-label="本页内容">
-        <p>本页内容</p>
-        <ul>{sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul>
+      {sections.length > 0 && <nav aria-label={isEn ? 'On this page' : '本页内容'}>
+        <p>{isEn ? 'On this page' : '本页内容'}</p>
+        <ul>{sections.map(({ id, title: heading }) => <li><a href={`#${id}`}>{heading}</a></li>)}</ul>
       </nav>}
     </aside>
   </div>

@@ -1,9 +1,12 @@
 ---
-import { fromBase, sidebar } from '../lib/site';
-interface Props { currentPath: string }
-const { currentPath } = Astro.props;
+import type { Locale } from '../lib/seo';
+import { fromBase, getSidebar } from '../lib/site';
+
+interface Props { currentPath: string; lang?: Locale }
+const { currentPath, lang = 'zh-CN' } = Astro.props;
+const groups = getSidebar(lang);
 ---
-{sidebar.map((group) => (
+{groups.map((group) => (
   <div class="sidebar-group">
     <p>{group.title}</p>
     <ul>
