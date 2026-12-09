@@ -2,10 +2,31 @@
 import Docs from '../../layouts/Docs.astro';
 import ToolDirectory from '../../components/ToolDirectory.astro';
 import { getCatalog } from '../../lib/catalog';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../lib/seo';
 import { toolsPath } from '../../lib/site';
+
 const { tools, version } = await getCatalog();
+const title = 'MCP 工具参考';
+const description = `VS2015 MCP v${version} 提供 ${tools.length} 项工具，涵盖 MSBuild 14、IDE 自动化、CDB 调试、PerfView 与 Windows Phone 模拟器。可查看各项工具的参数、默认值及 JSON Schema。`;
+const jsonLd = buildArticleJsonLd({
+  lang: 'zh-CN',
+  title,
+  description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${toolsPath}`,
+  breadcrumbs: [
+    { name: '首页', url: `${CANONICAL_ORIGIN}/` },
+    { name: title, url: `${CANONICAL_ORIGIN}/${toolsPath}` },
+  ],
+});
 ---
-<Docs title="MCP 工具参考" description={`VS2015 MCP v${version} 提供 ${tools.length} 项工具。可查看各项工具的参数、默认值及 JSON Schema。`}
-  area="tools" currentPath={toolsPath}>
-  <ToolDirectory {tools} />
+<Docs
+  {title}
+  fullTitle={`MCP 工具参考（${tools.length} 项工具） · VS2015 MCP`}
+  {description}
+  area="tools"
+  currentPath={toolsPath}
+  lang="zh-CN"
+  {jsonLd}
+>
+  <ToolDirectory {tools} lang="zh-CN" />
 </Docs>

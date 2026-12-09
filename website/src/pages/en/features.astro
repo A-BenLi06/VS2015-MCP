@@ -1,0 +1,53 @@
+---
+import Site from '../../layouts/Site.astro';
+import MetroTiles from '../../components/MetroTiles.astro';
+import { getFeatures, getTopicCards } from '../../lib/features';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../lib/seo';
+import { featuresPath, fromBase, toolsPath, topicPath, withLocale } from '../../lib/site';
+
+const title = 'Features';
+const currentPath = withLocale(featuresPath, 'en');
+const description = 'Explore MSBuild 14 build and test tools, persistent EnvDTE IDE automation, Windows Phone 8.1 / 10 Mobile emulator control, and CDB / PerfView profiling in VS2015 MCP.';
+const items = getFeatures('en');
+const topics = getTopicCards('en');
+const jsonLd = buildArticleJsonLd({
+  lang: 'en',
+  title,
+  description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: 'Home', url: `${CANONICAL_ORIGIN}/en/` },
+    { name: title, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
+---
+<Site
+  title={title}
+  fullTitle="Features · Visual Studio 2015 MCP Server Capabilities"
+  description={description}
+  area="features"
+  lang="en"
+  jsonLd={jsonLd}
+>
+  <main id="main-content" class="shell content-page">
+    <h1 data-metro-enter>{title}</h1>
+    <MetroTiles lang="en" />
+    <div class="feature-details">
+      {items.map(({ title: heading, href, detail }) => (
+        <section><h2>{heading}</h2><p>{detail}</p><a href={fromBase(href)}>Read the solution guide</a></section>
+      ))}
+    </div>
+    <section class="hub-topics" aria-labelledby="feature-topics">
+      <div class="section-heading"><h2 id="feature-topics">Workflow Solutions</h2></div>
+      <div class="topic-grid">
+        {topics.map((topic) => (
+          <a class="topic-card" href={fromBase(topicPath(topic.slug, 'en'))}>
+            <h3>{topic.title}</h3>
+            <p>{topic.desc}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+    <a class="button button-primary" href={fromBase(withLocale(toolsPath, 'en'))}>Open MCP Tool Reference</a>
+  </main>
+</Site>

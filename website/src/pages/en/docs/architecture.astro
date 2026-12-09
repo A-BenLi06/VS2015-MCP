@@ -1,0 +1,29 @@
+---
+import MdxArticle from '../../../components/MdxArticle.astro';
+import Article, { frontmatter, getHeadings } from '../../../content/docs/en/architecture.mdx';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../../lib/seo';
+import { architecturePath, withLocale } from '../../../lib/site';
+
+const currentPath = withLocale(architecturePath, 'en');
+const jsonLd = buildArticleJsonLd({
+  lang: 'en',
+  title: frontmatter.title,
+  description: frontmatter.description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: 'Home', url: `${CANONICAL_ORIGIN}/en/` },
+    { name: frontmatter.title, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
+---
+<MdxArticle
+  title={frontmatter.title}
+  fullTitle={`${frontmatter.title} · Visual Studio 2015 MCP Server`}
+  description={frontmatter.description}
+  headings={getHeadings()}
+  {currentPath}
+  lang="en"
+  {jsonLd}
+>
+  <Article />
+</MdxArticle>

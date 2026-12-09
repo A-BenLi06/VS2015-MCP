@@ -2,25 +2,38 @@
 import Editor from '../components/Editor.astro';
 import MetroTiles from '../components/MetroTiles.astro';
 import Site from '../layouts/Site.astro';
-import { docsPath, featuresPath, fromBase, productName, repository } from '../lib/site';
-import { version } from '../lib/source';
+import { getCatalog } from '../lib/catalog';
+import { getTopicCards } from '../lib/features';
+import { buildHomeJsonLd } from '../lib/seo';
+import { docsPath, featuresPath, fromBase, productName, repository, topicPath, tutorialPath } from '../lib/site';
 
-const description = '用 MCP 客户端调用本地 Visual Studio 2015 工具，完成构建、调试、部署与性能分析。';
+const { tools, version } = await getCatalog();
+const topics = getTopicCards('zh-CN');
+const description = `用 MCP 客户端调用本地 Visual Studio 2015 工具，完成 MSBuild 14 构建、EnvDTE IDE 自动化、UWP/Windows Phone 8.1 与 10 Mobile 模拟器操控及 PerfView 性能分析（${tools.length} 项工具）。`;
+const jsonLd = buildHomeJsonLd('zh-CN', version, tools.length);
 const discovery = JSON.stringify({
   capabilities: {
     developerEnvironment: true,
+    ideAutomation: true,
+    phoneEmulators: ['WP8.1', 'Win10M'],
   },
   tools: {
     msbuild: { version: '14.0.25420.1' },
   },
 }, null, 2);
 ---
-<Site area="home" description={description}>
+<Site
+  area="home"
+  lang="zh-CN"
+  fullTitle="VS2015 MCP · Visual Studio 2015 与 Windows Phone 模拟器 MCP 服务"
+  description={description}
+  jsonLd={jsonLd}
+>
   <main id="main-content" class="shell hub">
     <section class="hub-hero">
       <div class="hub-copy">
         <h1 data-metro-enter>{productName}<span>连接 Visual Studio 2015</span></h1>
-        <p>{description}支持 Windows Phone 8.1 与 Windows 10 Mobile 模拟器。</p>
+        <p>{description}</p>
         <div class="hub-actions">
           <a class="button button-primary" href={fromBase(docsPath)}>快速开始</a>
           <a class="button button-secondary" href={`${repository}/archive/refs/tags/v${version}.zip`}>下载源码</a>
@@ -30,7 +43,18 @@ const discovery = JSON.stringify({
     </section>
     <section class="hub-features" aria-labelledby="features">
       <div class="section-heading"><h2 id="features">功能</h2><a href={fromBase(featuresPath)}>查看全部能力</a></div>
-      <MetroTiles />
+      <MetroTiles lang="zh-CN" />
+    </section>
+    <section class="hub-topics" aria-labelledby="topics">
+      <div class="section-heading"><h2 id="topics">场景专题</h2><a href={fromBase(tutorialPath())}>English Tutorials</a></div>
+      <div class="topic-grid">
+        {topics.map((topic) => (
+          <a class="topic-card" href={fromBase(topicPath(topic.slug, 'zh-CN'))}>
+            <h3>{topic.title}</h3>
+            <p>{topic.desc}</p>
+          </a>
+        ))}
+      </div>
     </section>
   </main>
 </Site>

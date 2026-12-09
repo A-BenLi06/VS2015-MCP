@@ -1,18 +1,52 @@
 ---
 import Site from '../layouts/Site.astro';
 import MetroTiles from '../components/MetroTiles.astro';
-import { features } from '../lib/features';
-import { fromBase, toolsPath } from '../lib/site';
+import { getFeatures, getTopicCards } from '../lib/features';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../lib/seo';
+import { featuresPath, fromBase, toolsPath, topicPath } from '../lib/site';
+
+const title = '核心能力';
+const description = '了解 VS2015 MCP 的 MSBuild 14 构建与测试、EnvDTE IDE 自动化、Windows Phone 8.1/10M 模拟器控制以及 CDB/PerfView 性能分析能力。';
+const items = getFeatures('zh-CN');
+const topics = getTopicCards('zh-CN');
+const jsonLd = buildArticleJsonLd({
+  lang: 'zh-CN',
+  title,
+  description,
+  canonicalUrl: new URL(`/${featuresPath}`, CANONICAL_ORIGIN).href,
+  breadcrumbs: [
+    { name: '首页', url: `${CANONICAL_ORIGIN}/` },
+    { name: title, url: `${CANONICAL_ORIGIN}/${featuresPath}` },
+  ],
+});
 ---
-<Site title="功能" description="了解 VS2015 MCP 的构建、IDE、设备和性能能力。" area="features">
+<Site
+  title={title}
+  fullTitle="核心能力 · Visual Studio 2015 MCP 功能总览"
+  description={description}
+  area="features"
+  lang="zh-CN"
+  jsonLd={jsonLd}
+>
   <main id="main-content" class="shell content-page">
-    <h1 data-metro-enter>功能</h1>
-    <MetroTiles />
+    <h1 data-metro-enter>{title}</h1>
+    <MetroTiles lang="zh-CN" />
     <div class="feature-details">
-      {features.map(({ title, href, detail }) => (
-        <section><h2>{title}</h2><p>{detail}</p><a href={fromBase(href)}>阅读使用指南</a></section>
+      {items.map(({ title: heading, href, detail }) => (
+        <section><h2>{heading}</h2><p>{detail}</p><a href={fromBase(href)}>阅读使用指南</a></section>
       ))}
     </div>
+    <section class="hub-topics" aria-labelledby="feature-topics">
+      <div class="section-heading"><h2 id="feature-topics">按技术栈查看专题</h2></div>
+      <div class="topic-grid">
+        {topics.map((topic) => (
+          <a class="topic-card" href={fromBase(topicPath(topic.slug, 'zh-CN'))}>
+            <h3>{topic.title}</h3>
+            <p>{topic.desc}</p>
+          </a>
+        ))}
+      </div>
+    </section>
     <a class="button button-primary" href={fromBase(toolsPath)}>打开 MCP 工具参考</a>
   </main>
 </Site>

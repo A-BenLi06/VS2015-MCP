@@ -1,0 +1,71 @@
+---
+import Editor from '../../components/Editor.astro';
+import MetroTiles from '../../components/MetroTiles.astro';
+import Site from '../../layouts/Site.astro';
+import { getCatalog } from '../../lib/catalog';
+import { getTopicCards } from '../../lib/features';
+import { buildHomeJsonLd } from '../../lib/seo';
+import { docsPath, featuresPath, fromBase, productName, repository, topicPath, tutorialPath, tutorials, withLocale } from '../../lib/site';
+
+const { tools, version } = await getCatalog();
+const topics = getTopicCards('en');
+const description = `Local stdio MCP server for Visual Studio 2015 Update 3, MSBuild 14, EnvDTE IDE automation, UWP, Windows Phone 8.1 & 10 Mobile emulators, CDB, and PerfView (${tools.length} tools).`;
+const jsonLd = buildHomeJsonLd('en', version, tools.length);
+const discovery = JSON.stringify({
+  capabilities: {
+    developerEnvironment: true,
+    ideAutomation: true,
+    phoneEmulators: ['WP8.1', 'Win10M'],
+  },
+  tools: {
+    msbuild: { version: '14.0.25420.1' },
+  },
+}, null, 2);
+---
+<Site
+  area="home"
+  lang="en"
+  fullTitle="VS2015 MCP Server · Visual Studio 2015, MSBuild 14 & Windows Phone Automation"
+  description={description}
+  jsonLd={jsonLd}
+>
+  <main id="main-content" class="shell hub">
+    <section class="hub-hero">
+      <div class="hub-copy">
+        <h1 data-metro-enter>{productName}<span>Legacy Windows &amp; VS2015 Automation</span></h1>
+        <p>{description}</p>
+        <div class="hub-actions">
+          <a class="button button-primary" href={fromBase(withLocale(docsPath, 'en'))}>Quick Start</a>
+          <a class="button button-secondary" href={`${repository}/archive/refs/tags/v${version}.zip`}>Download v{version}</a>
+        </div>
+      </div>
+      <Editor code={discovery} filename="discover.json" language="json" caption="Sample vs2015_discover output" preview />
+    </section>
+    <section class="hub-features" aria-labelledby="features">
+      <div class="section-heading"><h2 id="features">Core Capabilities</h2><a href={fromBase(withLocale(featuresPath, 'en'))}>Explore all features</a></div>
+      <MetroTiles lang="en" />
+    </section>
+    <section class="hub-topics" aria-labelledby="solutions">
+      <div class="section-heading"><h2 id="solutions">Solutions &amp; Workflows</h2><a href={fromBase(withLocale('docs/tools.html', 'en'))}>All {tools.length} Tools</a></div>
+      <div class="topic-grid">
+        {topics.map((topic) => (
+          <a class="topic-card" href={fromBase(topicPath(topic.slug, 'en'))}>
+            <h3>{topic.title}</h3>
+            <p>{topic.desc}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section class="hub-topics" aria-labelledby="tutorials">
+      <div class="section-heading"><h2 id="tutorials">Practical Tutorials</h2><a href={fromBase(tutorialPath())}>View all guides</a></div>
+      <div class="topic-grid">
+        {tutorials.slice(0, 3).map((item) => (
+          <a class="topic-card" href={fromBase(tutorialPath(item.slug))}>
+            <h3>{item.title}</h3>
+            <p>{item.summary}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</Site>

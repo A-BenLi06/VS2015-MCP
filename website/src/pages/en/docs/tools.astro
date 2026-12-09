@@ -1,0 +1,33 @@
+---
+import Docs from '../../../layouts/Docs.astro';
+import ToolDirectory from '../../../components/ToolDirectory.astro';
+import { getCatalog } from '../../../lib/catalog';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../../lib/seo';
+import { toolsPath, withLocale } from '../../../lib/site';
+
+const { tools, version } = await getCatalog();
+const title = 'MCP Tool Reference';
+const currentPath = withLocale(toolsPath, 'en');
+const description = `VS2015 MCP v${version} exposes ${tools.length} tools for MSBuild 14, EnvDTE IDE automation, CDB debugging, PerfView profiling, and Windows Phone emulators.`;
+const jsonLd = buildArticleJsonLd({
+  lang: 'en',
+  title,
+  description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: 'Home', url: `${CANONICAL_ORIGIN}/en/` },
+    { name: title, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
+---
+<Docs
+  {title}
+  fullTitle={`MCP Tool Reference (${tools.length} Tools) · VS2015 MCP`}
+  {description}
+  area="tools"
+  {currentPath}
+  lang="en"
+  {jsonLd}
+>
+  <ToolDirectory {tools} lang="en" />
+</Docs>

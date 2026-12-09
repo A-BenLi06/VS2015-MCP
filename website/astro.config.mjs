@@ -15,7 +15,7 @@ export default defineConfig({
   output: 'static',
   base: siteBase,
   site: siteOrigin,
-  build: { format: 'file' },
+  build: { format: 'preserve' },
   trailingSlash: 'ignore',
   devToolbar: { enabled: false },
   integrations: [

@@ -1,5 +1,6 @@
 ---
 import DocArticle from '../../components/DocArticle.astro';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../lib/seo';
 import { guides, guidePath } from '../../lib/site';
 import { guideSource } from '../../lib/source';
 import { renderGuide } from '../../lib/markdown';
@@ -11,6 +12,26 @@ export function getStaticPaths() {
 const { slug } = Astro.props;
 const { markdown, documentUrl } = guideSource(slug);
 const rendered = await renderGuide(markdown, { documentUrl, guideIds: guides.map(({ slug }) => slug) });
-const doc = { ...rendered, description: `通过 VS2015 MCP 使用${guides.find((guide) => guide.slug === slug)?.title ?? rendered.title}的专题指南。` };
+const guideTitle = guides.find((guide) => guide.slug === slug)?.title ?? rendered.title;
+const doc = { ...rendered, description: `通过 VS2015 MCP 使用${guideTitle}的专题指南。` };
+const currentPath = guidePath(slug);
+const jsonLd = buildArticleJsonLd({
+  lang: 'zh-CN',
+  title: doc.title,
+  description: doc.description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: '首页', url: `${CANONICAL_ORIGIN}/` },
+    { name: '使用文档', url: `${CANONICAL_ORIGIN}/docs/quick-start.html` },
+    { name: guideTitle, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
 ---
-<DocArticle {doc} {documentUrl} currentPath={guidePath(slug)} />
+<DocArticle
+  {doc}
+  {documentUrl}
+  {currentPath}
+  lang="zh-CN"
+  fullTitle={`${guideTitle} · ${doc.title} · VS2015 MCP`}
+  {jsonLd}
+/>

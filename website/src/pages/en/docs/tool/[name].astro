@@ -1,0 +1,66 @@
+---
+import { highlight } from '../../../../lib/editor';
+import Docs from '../../../../layouts/Docs.astro';
+import ToolParameterTable from '../../../../components/ToolParameterTable.astro';
+import { getCatalog, parameterGroups, toolPath } from '../../../../lib/catalog';
+import type { ReferenceTool } from '../../../../lib/catalog';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../../../lib/seo';
+import { fromBase, toolsPath, withLocale } from '../../../../lib/site';
+
+export async function getStaticPaths() {
+  const { tools } = await getCatalog();
+  return tools.map((tool) => ({ params: { name: tool.name }, props: { tool } }));
+}
+
+interface Props {
+  tool: ReferenceTool;
+}
+const { tool } = Astro.props;
+const currentPath = toolPath(tool.name, 'en');
+const enToolsPath = withLocale(toolsPath, 'en');
+const schemaHtml = await highlight(JSON.stringify(tool.inputSchema, null, 2), 'json');
+const sections = [
+  { title: 'Parameters', id: 'parameters' },
+  { title: 'JSON Schema', id: 'schema' },
+];
+const jsonLd = buildArticleJsonLd({
+  lang: 'en',
+  title: tool.name,
+  description: tool.summaryEn,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: 'Home', url: `${CANONICAL_ORIGIN}/en/` },
+    { name: 'MCP Tool Reference', url: `${CANONICAL_ORIGIN}/${enToolsPath}` },
+    { name: tool.name, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
+---
+<Docs
+  title={tool.name}
+  fullTitle={`${tool.name} · MCP Tool Reference · VS2015 MCP`}
+  description={tool.summaryEn}
+  {currentPath}
+  area="tools"
+  lang="en"
+  {sections}
+  {jsonLd}
+>
+  <article class="prose tool-reference">
+    <p><a href={fromBase(enToolsPath) + '#' + encodeURIComponent(tool.name)}>Back to tool directory</a></p>
+    {tool.description && tool.description !== tool.summaryEn && <p lang="en">{tool.description}</p>}
+    <section aria-labelledby="parameters">
+      <h2 id="parameters">Parameters</h2>
+      {parameterGroups(tool.inputSchema, 'en').map((group) => (
+        <div class="tool-param-group">
+          {group.label && <h3><code>{group.label}</code></h3>}
+          <ToolParameterTable schema={group.schema} label={group.label || 'Tool parameters'} lang="en" />
+        </div>
+      ))}
+      <p>Constraints above reflect the schema declared by the server. Runtime checks also validate operation-specific and session state.</p>
+    </section>
+    <details class="tool-schema">
+      <summary id="schema">Full JSON Schema</summary>
+      <Fragment set:html={schemaHtml} />
+    </details>
+  </article>
+</Docs>

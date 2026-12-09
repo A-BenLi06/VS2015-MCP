@@ -1,0 +1,25 @@
+---
+title: Architecture
+description: How MCP clients invoke Visual Studio 2015, MSBuild 14, EnvDTE IDE automation, and Windows Phone toolchains over local stdio.
+---
+
+## Execution pipeline
+
+1. Your MCP client launches `node src/server.mjs` over stdio. Each connection owns an isolated server process.
+2. The Node.js server registers all 94 tools and 6 built-in `vs2015://*` documentation resources, validates inputs with Zod schemas, and dispatches CLI commands with literal argument arrays (`ProcessStartInfo.ArgumentList`) through PowerShell 7.
+3. For running VS2015 IDE automation or Windows Phone emulators, the server launches dedicated x86 .NET Framework bridges on demand and stores immutable run histories and artifacts locally.
+
+## Subsystems & bridges
+
+| Subsystem | Native execution mechanism |
+| --- | --- |
+| Build & diagnostics | Visual Studio 2015 MSBuild 14, SDK CLI tools, and an `ILogger` compiled into isolated cache directories |
+| IDE automation (EnvDTE) | On-demand x86 .NET Framework STA C# bridge (`Vs2015.IdeBridge.exe`) connecting via ROT without a VSIX extension |
+| Phone emulators (XDE / CoreCon) | Separate 32-bit Windows PowerShell 5.1 process loading x86 .NET Framework XDE and CoreCon assemblies with explicit identity checks |
+| Offline profiling | Host sampling or guest WPR ETL captures analyzed offline with PerfView and matching local PDBs |
+
+## Execution semantics
+
+The MCP server runs with the privileges of the current user—it is not a sandbox. Use `dryRun: true` on build tools to inspect resolved executables and arguments before execution. CLI requests terminate their child process tree on cancellation, while IDE and emulator timeouts preserve running sessions and require re-checking status before retrying.
+
+See the [94-Tool Reference](./tools.html) for full schemas and defaults.

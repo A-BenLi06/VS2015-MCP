@@ -1,10 +1,26 @@
 ---
 import DocArticle from '../../components/DocArticle.astro';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../lib/seo';
 import { changelogPath, guides } from '../../lib/site';
 import { guideSource } from '../../lib/source';
 import { renderGuide } from '../../lib/markdown';
+
 const { markdown, documentUrl } = guideSource('changelog');
-const doc = await renderGuide(markdown, { documentUrl, guideIds: guides.map((guide) => guide.slug) });
-doc.title = '更新日志';
+const rendered = await renderGuide(markdown, { documentUrl, guideIds: guides.map((guide) => guide.slug) });
+const doc = {
+  ...rendered,
+  title: '更新日志',
+  description: 'VS2015 MCP 版本发布历史与 v0.5.0 更新说明。',
+};
+const jsonLd = buildArticleJsonLd({
+  lang: 'zh-CN',
+  title: doc.title,
+  description: doc.description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${changelogPath}`,
+  breadcrumbs: [
+    { name: '首页', url: `${CANONICAL_ORIGIN}/` },
+    { name: doc.title, url: `${CANONICAL_ORIGIN}/${changelogPath}` },
+  ],
+});
 ---
-<DocArticle {doc} {documentUrl} currentPath={changelogPath} />
+<DocArticle {doc} {documentUrl} currentPath={changelogPath} lang="zh-CN" {jsonLd} />

@@ -1,8 +1,28 @@
 ---
 import MdxArticle from '../../components/MdxArticle.astro';
 import Article, { frontmatter, getHeadings } from '../../content/docs/installation.mdx';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../lib/seo';
 import { installPath } from '../../lib/site';
+
+const jsonLd = buildArticleJsonLd({
+  lang: 'zh-CN',
+  title: frontmatter.title,
+  description: frontmatter.description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${installPath}`,
+  breadcrumbs: [
+    { name: '首页', url: `${CANONICAL_ORIGIN}/` },
+    { name: frontmatter.title, url: `${CANONICAL_ORIGIN}/${installPath}` },
+  ],
+});
 ---
-<MdxArticle title={frontmatter.title} description={frontmatter.description} headings={getHeadings()} currentPath={installPath}>
+<MdxArticle
+  title={frontmatter.title}
+  fullTitle={`${frontmatter.title} · Visual Studio 2015 MCP`}
+  description={frontmatter.description}
+  headings={getHeadings()}
+  currentPath={installPath}
+  lang="zh-CN"
+  {jsonLd}
+>
   <Article />
 </MdxArticle>

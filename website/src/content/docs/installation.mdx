@@ -26,6 +26,21 @@ npm ci --omit=dev
 
 使用 ZIP 时，解压并进入其中的 `visual-studio-2015-mcp` 目录，再运行 `npm ci --omit=dev`。
 
+### 通过 npm / npx（已备好包清单与 MCP Registry 元数据）
+
+npm 包名 `visual-studio-2015-mcp` 与官方 MCP Registry 标识 `io.github.A-BenLi06/visual-studio-2015-mcp` 已配置就绪，发布后也可直接使用 `npx` 启动本地 stdio 服务：
+
+```json
+{
+  "mcpServers": {
+    "visual-studio-2015": {
+      "command": "npx",
+      "args": ["-y", "visual-studio-2015-mcp"]
+    }
+  }
+}
+```
+
 ## 配置客户端
 
 生成当前机器的配置。脚本只输出 JSON，由你将输出合并到客户端配置。

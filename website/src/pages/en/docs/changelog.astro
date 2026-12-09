@@ -1,0 +1,28 @@
+---
+import DocArticle from '../../../components/DocArticle.astro';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../../lib/seo';
+import { changelogPath, guides, withLocale } from '../../../lib/site';
+import { guideSource } from '../../../lib/source';
+import { renderGuide } from '../../../lib/markdown';
+
+const currentPath = withLocale(changelogPath, 'en');
+const { markdown, documentUrl } = guideSource('changelog');
+const rendered = await renderGuide(markdown, { documentUrl, guideIds: guides.map((guide) => guide.slug) });
+const doc = {
+  ...rendered,
+  title: 'Changelog',
+  description: 'Release history for Visual Studio 2015 MCP Server, including v0.5.0 (94 tools, 6 built-in resources, Win10M Portal WPR & PerfView appCpu).',
+  intro: `<p><strong>v0.5.0 summary:</strong> 94 MCP tools and 6 built-in resources across MSBuild 14, EnvDTE IDE automation, CDB, PerfView <code>appCpu</code>, WP8.1 guest WPR, and Win10M Device Portal HTTPS WPR. Detailed historical entries below are rendered directly from the repository changelog.</p>${rendered.intro}`,
+};
+const jsonLd = buildArticleJsonLd({
+  lang: 'en',
+  title: doc.title,
+  description: doc.description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: 'Home', url: `${CANONICAL_ORIGIN}/en/` },
+    { name: doc.title, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
+---
+<DocArticle {doc} {documentUrl} {currentPath} lang="en" fullTitle="Changelog · Visual Studio 2015 MCP Server" {jsonLd} />

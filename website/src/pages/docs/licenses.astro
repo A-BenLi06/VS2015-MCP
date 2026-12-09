@@ -1,6 +1,8 @@
 ---
 import Docs from '../../layouts/Docs.astro';
-import { fromBase } from '../../lib/site';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../lib/seo';
+import { fromBase, licensesPath } from '../../lib/site';
+
 const entries = [
   { title: 'Metroweb · MIT', path: 'metroweb/LICENSE' },
   { title: 'Metroweb 第三方声明及 Windows Phone Toolkit · Ms-PL', path: 'metroweb/THIRD-PARTY-NOTICES.md' },
@@ -9,9 +11,21 @@ const entries = [
   { title: 'Astro · MIT', path: 'astro/LICENSE' },
   { title: 'React 和 React DOM · MIT', path: 'react/LICENSE' },
 ];
+const title = '第三方声明';
+const description = '官网所分发的组件、字体与图标许可。';
+const jsonLd = buildArticleJsonLd({
+  lang: 'zh-CN',
+  title,
+  description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${licensesPath}`,
+  breadcrumbs: [
+    { name: '首页', url: `${CANONICAL_ORIGIN}/` },
+    { name: title, url: `${CANONICAL_ORIGIN}/${licensesPath}` },
+  ],
+});
 ---
-<Docs title="第三方声明" description="官网所分发的组件、字体与图标许可。" currentPath="docs/licenses.html">
+<Docs {title} {description} currentPath={licensesPath} lang="zh-CN" {jsonLd}>
   <article class="prose">
-    <ul>{entries.map(({ title, path }) => <li><a href={fromBase(`licenses/${path}`)}>{title}</a></li>)}</ul>
+    <ul>{entries.map(({ title: label, path }) => <li><a href={fromBase(`licenses/${path}`)}>{label}</a></li>)}</ul>
   </article>
 </Docs>

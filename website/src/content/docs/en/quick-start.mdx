@@ -1,0 +1,42 @@
+---
+title: Quick Start
+description: Verify local Visual Studio 2015 toolchain discovery, inspect solution configurations, and preview your first MSBuild 14 build.
+---
+
+import { nodeMinimum } from '../../../lib/source';
+
+## Prerequisites
+
+Prepare a Windows machine with a full Visual Studio 2015 installation and the SDKs required by your project, plus Node.js {nodeMinimum} or later and PowerShell 7 (`pwsh`). The server has been verified on Windows 10 22H2 with Visual Studio 2015 Update 3. Windows Phone automation additionally requires the corresponding phone SDKs, emulator images, and Hyper-V.
+
+First, follow [Installation & Setup](./installation.html) to obtain the service and wire it into your MCP client. See [Compatibility](./compatibility.html) for per-feature requirements and verified scope.
+
+## Verify the connection
+
+Start your MCP client with the configured `visual-studio-2015` server and invoke [`vs2015_discover`](./tool/vs2015_discover.html) with an empty object `{}`. Check `capabilities.developerEnvironment`, `tools.msbuild.version`, discovered tool paths, and any missing components. MSBuild 14 versions begin with `14.`.
+
+## Inspect a solution
+
+Call [`vs2015_inspect_solution`](./tool/vs2015_inspect_solution.html) with the path to your `.sln` file to read real project names, configurations, and platforms without evaluating project imports:
+
+```json
+{
+  "path": "C:\\Projects\\Example\\Example.sln"
+}
+```
+
+## Preview your first build
+
+Use [`vs2015_msbuild`](./tool/vs2015_msbuild.html) with `dryRun: true` first. Replace `Debug` and `Any CPU` with configurations and platforms reported by `vs2015_inspect_solution`:
+
+```json
+{
+  "path": "C:\\Projects\\Example\\Example.sln",
+  "targets": ["Build"],
+  "properties": { "Configuration": "Debug", "Platform": "Any CPU" },
+  "verbosity": "minimal",
+  "dryRun": true
+}
+```
+
+Once the resolved plan looks right, set `dryRun` to `false` to run the build and inspect the exit status. For structured compiler diagnostics, use [`vs2015_build_diagnostics`](./tool/vs2015_build_diagnostics.html).

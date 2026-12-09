@@ -1,0 +1,28 @@
+---
+title: Compatibility
+description: Verified Visual Studio 2015, Windows host, phone emulator, and debugger/profiler boundaries.
+---
+
+import { nodeMinimum } from '../../../lib/source';
+
+## Environment matrix
+
+<div class="table-scroll compatibility-matrix" role="region" aria-label="Compatibility matrix" tabIndex={0}>
+
+| Capability | Requirements | Verified scope & boundaries |
+| --- | --- | --- |
+| MCP Server | Windows host, Node.js {nodeMinimum}+, PowerShell 7 | Runs on Windows over local stdio. CI runs cross-platform unit tests on Windows & Linux (Node 22 & 24) |
+| Builds & IDE automation | Full Visual Studio 2015 + target project SDKs | Verified on Windows 10 22H2, VS2015 Update 3, MSBuild 14. Standalone Build Tools 2015 without full VS is outside discovery scope |
+| Debugging & offline ETL | Windows Debuggers (CDB), PerfView; `appCpu` needs x64 .NET Framework 4.8 and matching local PDBs | CDB offline dump/SOS analysis and PerfView offline reports are verified. Elevated live VSPerf capture remains unverified on the test workstation |
+| Phone emulators | Platform SDK & images, Hyper-V, 32-bit Windows PowerShell 5.1 | WP8.1 and Win10M 14393 verified for build, deploy, guest input, screenshots, breakpoints, and dual sessions. Generic Win10M shell touch swipes did not pass verification |
+| Phone WPR & Portal | WP8.1 CoreCon developer agent; Win10M Developer Mode + Device Portal paired | WP8.1 guest WPR ETL and Win10M 14393 HTTPS WPR capture + `appCpu` attribution verified. Phone managed heap, CLR/JIT, and OS symbol coverage remain unverified |
+
+</div>
+
+## Checking your machine
+
+Invoke [`vs2015_discover`](./tool/vs2015_discover.html) to confirm VS2015, MSBuild 14, and SDK paths, and [`phone_discover`](./tool/phone_discover.html) to check XDE, deployment tools, and running emulators. See [Installation & Setup](./installation.html) for setup details.
+
+## Website browser support
+
+Core documentation pages, schemas, and download links work with plain HTML and CSS. Phone Pivot/AppBar, theme toggle, tool filtering, and code copy enhance progressively, targeting Chrome/Edge 109+ and Firefox 115 ESR+ (compatible with Windows 8.1 browsers).

@@ -1,0 +1,26 @@
+---
+title: Troubleshooting
+description: Resolve MCP client startup issues, missing VS2015 SDK discovery, build timeouts, and IDE or phone session interruptions.
+---
+
+## Client fails to start the server
+
+Verify that `node.exe`, `pwsh.exe`, and `src/server.mjs` exist at the absolute paths printed by `Print-McpConfig.ps1`. If you moved the repository, re-run `Print-McpConfig.ps1`. If dependencies are missing, run `npm ci --omit=dev` inside `visual-studio-2015-mcp`.
+
+Running `npm start` manually in a terminal waits on stdin by design. Configure your MCP client to execute `node` directly rather than `npm` so package-manager banners never pollute stdio JSON-RPC framing.
+
+## VS2015 or target SDK not found
+
+Run [`vs2015_discover`](./tool/vs2015_discover.html) to inspect discovered versions, paths, and missing components. For custom install directories, pass `vsRoot` in the request or `-VsRoot` to `Print-McpConfig.ps1`. Always launch your client from a plain PowerShell session so Developer Prompt environment variables from newer VS versions do not shadow VS2015.
+
+## Build timeouts, errors, or truncated output
+
+`setupTimeoutMs` defaults to 60 seconds for initializing the VS environment, and `timeoutMs` defaults to 120 seconds for tool execution. Increase the appropriate budget and ensure your MCP client request timeout exceeds both.
+
+Inspect exit codes, `timedOut`, and `truncated`, or switch to [`vs2015_build_diagnostics`](./tool/vs2015_build_diagnostics.html) for structured multi-node errors, warnings, and target timings.
+
+## IDE or phone session interrupted
+
+When an IDE operation returns `operationMayContinue`, re-run [`vs2015_instances`](./tool/vs2015_instances.html) and [`vs2015_attach`](./tool/vs2015_attach.html), then inspect build or debug status via [`vs2015_build_reconcile`](./tool/vs2015_build_reconcile.html) or [`vs2015_ide_debug_state`](./tool/vs2015_ide_debug_state.html).
+
+If an emulator start times out, check [`phone_status`](./tool/phone_status.html) for `shellReady` and `toolsReady` before retrying, and re-verify UI actions with a fresh screenshot.

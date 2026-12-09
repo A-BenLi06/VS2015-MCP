@@ -1,0 +1,32 @@
+---
+import Docs from '../../../layouts/Docs.astro';
+import { buildArticleJsonLd, CANONICAL_ORIGIN } from '../../../lib/seo';
+import { fromBase, licensesPath, withLocale } from '../../../lib/site';
+
+const entries = [
+  { title: 'Metroweb · MIT', path: 'metroweb/LICENSE' },
+  { title: 'Metroweb Third-Party Notices & Windows Phone Toolkit · Ms-PL', path: 'metroweb/THIRD-PARTY-NOTICES.md' },
+  { title: 'Metroweb Sans / Selawik Font · SIL OFL 1.1', path: 'metroweb/fonts/SELAWIK-LICENSE.txt' },
+  { title: 'Phosphor Icons · MIT', path: 'metroweb/src/icons/LICENSE-phosphor.txt' },
+  { title: 'Astro · MIT', path: 'astro/LICENSE' },
+  { title: 'React & React DOM · MIT', path: 'react/LICENSE' },
+];
+const title = 'Third-Party Notices';
+const currentPath = withLocale(licensesPath, 'en');
+const description = 'Open-source licenses for components, fonts, and icons bundled with the VS2015 MCP documentation site.';
+const jsonLd = buildArticleJsonLd({
+  lang: 'en',
+  title,
+  description,
+  canonicalUrl: `${CANONICAL_ORIGIN}/${currentPath}`,
+  breadcrumbs: [
+    { name: 'Home', url: `${CANONICAL_ORIGIN}/en/` },
+    { name: title, url: `${CANONICAL_ORIGIN}/${currentPath}` },
+  ],
+});
+---
+<Docs {title} fullTitle="Third-Party Notices · VS2015 MCP" {description} {currentPath} lang="en" {jsonLd}>
+  <article class="prose">
+    <ul>{entries.map(({ title: label, path }) => <li><a href={fromBase(`licenses/${path}`)}>{label}</a></li>)}</ul>
+  </article>
+</Docs>
