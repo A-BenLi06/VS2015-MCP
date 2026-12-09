@@ -24,6 +24,7 @@ export default defineConfig({
           fileURLToPath(new URL('../assets/logo.png', import.meta.url)),
           fileURLToPath(new URL('../visual-studio-2015-mcp/package.json', import.meta.url)),
           fileURLToPath(new URL('../visual-studio-2015-mcp/README.md', import.meta.url)),
+          fileURLToPath(new URL('../visual-studio-2015-mcp/README.zh-CN.md', import.meta.url)),
           fileURLToPath(new URL('../visual-studio-2015-mcp/docs/', import.meta.url)),
           fileURLToPath(new URL('../CHANGELOG.md', import.meta.url)),
         ],

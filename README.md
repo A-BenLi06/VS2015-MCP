@@ -1,117 +1,131 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="Visual Studio 2015 MCP Logo" width="128" height="128" />
+<img src="assets/logo.png" alt="Visual Studio 2015 MCP Server Logo" width="128" height="128" />
 
-# Visual Studio 2015 MCP
+# Visual Studio 2015 MCP Server
 
 </div>
 
-[项目官网与使用文档](https://a-benli06.github.io/VS2015-MCP/) · [English](README.en.md)
+[Official Website & Docs (English)](https://vs2015mcp.benli06.site/en/) · [中文官网](https://vs2015mcp.benli06.site/) · [简体中文](README.zh-CN.md)
 
-面向 Windows 的本地 stdio MCP 服务，用于在受控会话与显式身份校验下驱动 Visual Studio 2015（Update 3 / MSBuild 14）的构建、结构化诊断、调试、进程与性能采样、历史对照、常驻 IDE 自动化，以及 Windows Phone 8.1 / Windows 10 Mobile 模拟器操控、Device Portal 与客体 ETL 离线分析。
+**Visual Studio 2015 MCP Server** (`visual-studio-2015-mcp`) is a local stdio [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for **legacy Windows development and AI agent automation**. It drives **Visual Studio 2015 Update 3 (MSBuild 14)**, **UWP / Windows 8.1 Metro** builds, **EnvDTE IDE automation**, **CDB / PerfView diagnostics**, and **Windows Phone 8.1 / Windows 10 Mobile emulators** in controlled sessions with explicit identity checks.
 
-当前版本为 **v0.5.0**，提供 **94 项 MCP 工具**与 **6 份内置文档资源**（`vs2015://*`）。协议层基于官方 `@modelcontextprotocol/server` SDK，原生命令行通过 PowerShell 7 执行，XDE / CoreCon 的 x86 .NET Framework 程序集通过独立的 32 位 Windows PowerShell 5.1 进程调用，IDE 自动化通过按需编译的 x86 .NET Framework STA 桥接连接运行中的 VS2015。无需安装 VS 扩展，不自动下载 SDK/镜像/模型，也不调用外部 AI API。
+Version **v0.5.0** provides **94 MCP tools** and **6 built-in documentation resources** (`vs2015://*`). The protocol layer uses the official `@modelcontextprotocol/server` SDK. PowerShell 7 runs native command-line tools, a separate 32-bit Windows PowerShell 5.1 process loads the x86 .NET Framework assemblies for XDE and CoreCon, and IDE automation connects to a running VS2015 instance through an x86 .NET Framework STA bridge compiled on demand — no VS extension required. It uses locally installed SDKs and emulator images with no model downloads or external AI API calls.
 
-仓库同时保留 [`windows81-metro-dev`](windows81-metro-dev/SKILL.md) 技能目录（Windows 8.1 Store / Windows Phone 8.1 Metro 应用开发规范与参考）。
+The repository also includes the [`windows81-metro-dev`](windows81-metro-dev/SKILL.md) skill, providing development conventions and platform references for Windows 8.1 Store and Windows Phone 8.1 Metro apps.
 
-## 核心能力
+## Solutions & Topic Guides
 
-| 领域 | 工具数 | 主要能力 |
+- [Windows Phone MCP & Emulator Automation](https://vs2015mcp.benli06.site/en/windows-phone/) — XDE/CoreCon control, `PhoneSession`, guest screenshots, input injection, and Device Portal WPR
+- [UWP & Windows 8.1 Metro AI Coding](https://vs2015mcp.benli06.site/en/uwp/) — Appx manifest identity, WinRT XAML tree automation, and `windows81-metro-dev`
+- [MSBuild 14 MCP Server](https://vs2015mcp.benli06.site/en/msbuild/) — Solution inspection, `dryRun` build planning, multi-node `ILogger` diagnostics, VSTest/MSTest
+- [Visual Studio DTE IDE Automation](https://vs2015mcp.benli06.site/en/ide-automation/) — 33 persistent IDE tools, SHA-256 buffer edits, breakpoints, stack frames, and expression evaluation
+- [Debugging & PerfView Profiling](https://vs2015mcp.benli06.site/en/profiling/) — CDB offline dumps, SOS heaps, CPU/CLR sampling, and package-bound `appCpu` ETL analysis
+- [Practical English Tutorials](https://vs2015mcp.benli06.site/en/tutorials/) — Step-by-step workflows for Claude Code, VS2015, UWP, emulators, and profiling
+- [Full 94-Tool Reference](https://vs2015mcp.benli06.site/en/docs/tools.html) — Auto-generated schemas, parameters, and defaults
+
+## Core capabilities
+
+| Area | Tools | Capabilities |
 | --- | --- | --- |
-| VS2015 CLI 与构建 | 8 | VS2015 与 SDK 发现、解决方案只读检查、工具帮助查询、MSBuild 14、devenv、VSTest、MSTest 与字面量原生 CLI 执行 |
-| 编译诊断 | 2 | 基于 MSBuild 14 `ILogger` 的多节点结构化错误/警告/行列与目标耗时持久化及分页查询 |
-| 常驻 IDE 自动化 | 33 | ROT 按 PID 与启动时间发现并租约 attach、配置/平台/启动项目切换、受保护项目属性与 Appx 清单身份读取、文本缓冲读取/冲突替换/原子增量编辑、事件驱动构建与协调、断点所有权隔离、线程/栈帧导航、表达式求值、暂停客体包身份核对与 WinRT XAML 树/动作操作 |
-| 命令行调试 | 5 | CDB / WinDbg / VS 调试器发现、离线 dump 异常与 SOS 堆统计、非侵入式宿主快照、初始加载器断点快照、交互式 `devenv /DebugExe` 启动 |
-| 进程采样与历史比较 | 12 | 宿主进程枚举、不可变实验历史与产物存储、CPU/内存/Framework CLR 采样与操作时间窗对齐、显式列映射 CSV 热点导入与口径一致的基线对比 |
-| Performance Tools 与 ETL | 6 | 性能工具发现、VSPerf 权限/所有权受限 CPU 采集、VSP/VSPS 导出、VSPX/ETL.zip 安全提取，以及 PerfView 离线报告（含 `cpuStacks`、`cpuCsv`、`gcStats`、`eventsXml` 与 `appCpu` 包绑定原生热点归因） |
-| 手机模拟器与部署 | 12 | XDE 与 CoreCon 设备发现（含 Hyper-V VM GUID）、启停、状态与 endpoint 读取、guest 像素输入与 PNG 截图、CoreCon 应用管理及 WP8.1 / Win10M 部署 CLI |
-| 持久手机会话与 WPR / Portal | 16 | 绑定 XDE PID/启动时间/Hyper-V GUID/CoreCon/IDE 的持久 `PhoneSession`、会话内输入/截图/允许列表 IDE 路由、WP8.1 客体 WPR 启停与 ETL 下载，以及 Win10M Device Portal HTTPS 连接/配对/元数据读取与 WPR 采集下载 |
+| VS2015 CLI and builds | 8 | Discover VS2015 and SDKs, inspect solutions read-only, query tool help, and run MSBuild 14, devenv, VSTest, MSTest, and native CLI tools with literal arguments |
+| Build diagnostics | 2 | Capture structured errors, warnings, line and column numbers, and target timings from multi-node MSBuild 14 builds using `ILogger`. Store results and query them by page |
+| Persistent IDE automation | 33 | Discover running instances through the Running Object Table (ROT) by PID and start time and attach with an exclusive lease. Switch configurations, platforms, and startup projects, access guarded project properties and Appx manifest identities, read text buffers, replace text with conflict checks, and apply atomic edits. Track and reconcile builds through events, isolate breakpoint ownership, navigate threads and stack frames, evaluate expressions, verify package identity in a paused guest, and inspect and interact with WinRT XAML trees |
+| Command-line debugging | 5 | Discover CDB, WinDbg, and VS debuggers, analyze exceptions and SOS heap statistics in offline dumps, capture non-invasive host snapshots and initial loader breakpoint snapshots, and launch interactive `devenv /DebugExe` sessions |
+| Process sampling and historical comparisons | 12 | Enumerate host processes, store immutable run histories and artifacts, align CPU, memory, and .NET Framework CLR samples with operation windows, import CSV hotspots with explicit column mappings, and compare runs using consistent baselines |
+| Performance Tools and ETL | 6 | Discover performance tools, run VSPerf CPU captures with permission and ownership checks, export VSP and VSPS reports, extract VSPX and ETL.zip traces safely, and produce offline PerfView reports with `cpuStacks`, `cpuCsv`, `gcStats`, `eventsXml`, and package-bound native hotspot attribution with `appCpu` |
+| Phone emulators and deployment | 12 | Discover XDE and CoreCon devices, including Hyper-V VM GUIDs, start and stop emulators, read status and endpoints, send input in guest pixels, capture PNG screenshots, manage CoreCon apps, and run WP8.1 and Win10M deployment tools |
+| Persistent phone sessions, WPR, and Portal | 16 | Bind a persistent `PhoneSession` to the XDE PID, start time, Hyper-V GUID, CoreCon, and IDE. Send input, capture screenshots, and route allowlisted IDE calls within the session. Start and stop WP8.1 guest WPR and download ETL files, or connect and pair over HTTPS with Win10M Device Portal, read metadata, and capture and download WPR traces |
 
-## 环境要求与功能边界
+## Requirements and supported scenarios
 
-| 功能 | 运行环境与依赖 | 已验证范围与已知边界 |
+| Feature | Runtime and dependencies | Verified scenarios and limitations |
 | --- | --- | --- |
-| 基础运行与 CI 单元测试 | Windows（实际服务运行）、Node.js `>=20`、PowerShell 7（`pwsh`） | GitHub Actions 在 Windows / Linux、Node 22 / 24 运行环境独立单元测试 |
-| 桌面构建、诊断与 IDE 自动化 | Windows 10 22H2、VS2015 Update 3 及目标项目所需 SDK | 独立 Build Tools 2015（无完整 VS 安装）目前不在发现范围内 |
-| CDB 调试与 PerfView 离线分析 | 微软 CDB / Windows Debuggers、PerfView；`appCpu` 需 PerfView 随附的 `TraceEvent` 与 x64 .NET Framework 4.8；原生热点解析需匹配模块 GUID/age 的本地 PDB | 提供校验脚本 `Get-PerfView.ps1 -Version 4.0.0` 与 `Get-WindowsDebugger.ps1`；未配置 OS 符号时不承诺 `!analyze` 根因判断；管理员 VSPerf 实时采集尚未在本机验证 |
-| WP8.1 / Win10M 模拟器操控 | 对应 SDK 与镜像、Hyper-V、32 位 Windows PowerShell 5.1 | WP8.1 与 Win10M 14393 已验证构建、部署、guest 输入/截图、断点与同时运行双会话；通用 Win10M shell 触摸滑动未通过验证 |
-| 客体 WPR 与 Device Portal | WP8.1 需 CoreCon developer agent；Win10M 需在设备预先开启开发者模式与 Device Portal 并完成配对 | WP8.1 已验证客体 WPR 启停、ETL 下载与事件解析；Win10M 14393 已验证非持久配对、`GeneralProfile.wprp` 采集、HTTPS 在线下载及 `appCpu` 原生热点归因。手机托管堆/CLR/JIT 与系统符号覆盖仍未验证 |
+| Service runtime and CI unit tests | Windows for the service, Node.js `>=20`, and PowerShell 7 (`pwsh`) | GitHub Actions runs environment-independent unit tests on Windows and Linux with Node 22 and 24 |
+| Desktop builds, diagnostics, and IDE automation | Windows 10 22H2, VS2015 Update 3, and the target project's SDKs | Discovery currently requires a full VS installation. Standalone Build Tools 2015 is outside that scope |
+| CDB debugging and offline PerfView analysis | Microsoft CDB / Windows Debuggers and PerfView. `appCpu` requires the `TraceEvent` library bundled with PerfView and x64 .NET Framework 4.8. Native hotspot resolution requires a local PDB that matches the module GUID and age | Includes verification scripts `Get-PerfView.ps1 -Version 4.0.0` and `Get-WindowsDebugger.ps1`. `!analyze` needs OS symbols for reliable root-cause analysis. Elevated live VSPerf capture remains unverified on the test workstation |
+| WP8.1 and Win10M emulator control | Platform SDK and images, Hyper-V, and 32-bit Windows PowerShell 5.1 | Builds, deployment, guest input, screenshots, breakpoints, and simultaneous sessions were verified on WP8.1 and Win10M 14393. General touch swipes in the Win10M shell did not pass verification |
+| Guest WPR and Device Portal | WP8.1 requires the CoreCon developer agent. Win10M requires Developer Mode and Device Portal to be enabled and pairing to be completed on the device | WP8.1 guest WPR start and stop, ETL downloads, and event parsing were verified. Win10M 14393 was verified with non-persistent pairing, `GeneralProfile.wprp` capture, HTTPS downloads, and native hotspot attribution with `appCpu`. Phone managed heap, CLR/JIT, and system symbol coverage remain unverified |
 
-## 安装与配置
+## Installation and configuration
 
-### 1. 获取源码
+### Option A: From source or GitHub Releases
 
-从 [GitHub Releases](https://github.com/A-BenLi06/VS2015-MCP/releases) 下载对应版本的 **Source code (zip)** 并解压，或克隆本仓库：
+Download and extract **Source code (zip)** from [GitHub Releases](https://github.com/A-BenLi06/VS2015-MCP/releases), or clone the repository:
 
 ```powershell
 git clone https://github.com/A-BenLi06/VS2015-MCP.git
 Set-Location .\VS2015-MCP\visual-studio-2015-mcp
-```
-
-若使用 Release 压缩包，请在解压后的仓库根目录进入服务目录：
-
-```powershell
-Set-Location .\visual-studio-2015-mcp
-```
-
-### 2. 安装生产依赖并生成 MCP 客户端配置
-
-在 PowerShell 7 中执行：
-
-```powershell
 npm ci --omit=dev
 pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1
 ```
 
-`Print-McpConfig.ps1` 只输出使用本机绝对路径的 `mcpServers` JSON 配置，不会修改任何客户端配置文件或系统环境变量。将其输出的 `command`、`args` 与 `env` 合并到你的 MCP 客户端配置即可。
+`Print-McpConfig.ps1` prints a `mcpServers` JSON configuration with absolute paths for your machine. Merge its `command`, `args`, and `env` fields into your MCP client's configuration. The script leaves client configuration files and system environment variables untouched.
 
-### 3. 按需获取 PerfView 与 CDB（可选）
+### Option B: npm / npx (package & MCP Registry metadata ready)
 
-如果需要使用离线 ETL 报告（`vs2015_perfview_report`）或命令行 dump/快照分析（`vs2015_debug_*`），而本机尚未配置对应工具，可使用随附脚本安装到独立用户目录（不修改 `PATH` 或注册表）：
+Once published to npm (`visual-studio-2015-mcp`, Registry ID `io.github.A-BenLi06/visual-studio-2015-mcp`), clients can also invoke the stdio binary directly:
+
+```json
+{
+  "mcpServers": {
+    "visual-studio-2015": {
+      "command": "npx",
+      "args": ["-y", "visual-studio-2015-mcp"]
+    }
+  }
+}
+```
+
+### Optional: Install PerfView and CDB
+
+For offline ETL reports (`vs2015_perfview_report`) or command-line dump and snapshot analysis (`vs2015_debug_*`), use the bundled scripts if the tools are missing. The scripts install into isolated user directories and leave `PATH` and the registry untouched:
 
 ```powershell
 pwsh -NoProfile -File .\scripts\Get-PerfView.ps1 -Version 4.0.0
 pwsh -NoProfile -File .\scripts\Get-WindowsDebugger.ps1
 ```
 
-随后将返回路径传给配置生成脚本：
+Pass the returned paths to the configuration script:
 
 ```powershell
 pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1 `
-  -PerfViewPath <PerfView.exe路径> `
-  -DebuggerRoot <CDB目录> `
-  -HistoryRoot <历史目录>
+  -PerfViewPath <path-to-PerfView.exe> `
+  -DebuggerRoot <CDB-directory> `
+  -HistoryRoot <history-directory>
 ```
 
-### 4. 核对连接
+### Verify the connection
 
-从普通 PowerShell 环境启动 MCP 客户端（避免继承其他 VS 版本 Developer Prompt 的 `INCLUDE`/`LIB`/`PATH`）。连接后先调用 `vs2015_discover`，确认已正确识别本机 VS2015 安装路径、工具链与 SDK 组件。
+Start the MCP client from a regular PowerShell session to avoid inheriting `INCLUDE`, `LIB`, or `PATH` from a Developer Prompt for another VS version. After connecting, call `vs2015_discover` to verify that the service found the VS2015 installation, toolchain, and SDK components.
 
-## 仓库结构
+## Repository layout
 
-- [`visual-studio-2015-mcp/`](visual-studio-2015-mcp/README.md)：MCP 服务源码（`src/`）、PowerShell / C# 桥接与分析脚本（`scripts/`、`ide-bridge/`）、专题指南（`docs/`）及测试套件（`test/`）
-- [`windows81-metro-dev/`](windows81-metro-dev/SKILL.md)：Windows 8.1 / Windows Phone 8.1 Metro 开发规范与平台参考技能
-- [`.github/workflows/unit-tests.yml`](.github/workflows/unit-tests.yml)：跨平台环境独立单元测试工作流
-- [`CHANGELOG.md`](CHANGELOG.md)：版本变更记录与 Release Notes
-- [`walkthrough.md`](walkthrough.md)：开发与实机验证工程日志
-- [`LICENSE`](LICENSE)：MIT 许可证
+- [`visual-studio-2015-mcp/`](visual-studio-2015-mcp/README.md): MCP service source (`src/`), PowerShell and C# bridges and analysis scripts (`scripts/`, `ide-bridge/`, `logger/`), guides (`docs/`), and tests (`test/`)
+- [`website/`](website/README.md): Bilingual Astro documentation website (`vs2015mcp.benli06.site`)
+- [`server.json`](server.json): Official MCP Registry manifest (`io.github.A-BenLi06/visual-studio-2015-mcp`)
+- [`windows81-metro-dev/`](windows81-metro-dev/SKILL.md): Metro development conventions and platform references for Windows 8.1 and Windows Phone 8.1
+- [`.github/workflows/unit-tests.yml`](.github/workflows/unit-tests.yml) and [`.github/workflows/deploy-website.yml`](.github/workflows/deploy-website.yml): Cross-platform CI unit tests and automated website build/SEO verification workflows
+- [`CHANGELOG.md`](CHANGELOG.md): Version history and release notes
+- [`walkthrough.md`](walkthrough.md): Development and real-environment verification log
+- [`LICENSE`](LICENSE): MIT license
 
-## 专题文档与资源
+## Guides and resources
 
-详细工具参数、执行语义、验证证据与版本限制见以下文档（前 6 份亦作为 MCP resources `vs2015://<name>` 暴露给客户端）：
+These documents describe tool parameters, execution behavior, verification evidence, and version limitations. The six guides with `vs2015://` URIs are also exposed as MCP resources:
 
-- [完整安装、环境变量与 94 项工具清单](visual-studio-2015-mcp/README.md)
-- [命令行构建指南](visual-studio-2015-mcp/docs/cli-guide.md)（`vs2015://cli-guide`）
-- [VS2015 IDE 自动化指南](visual-studio-2015-mcp/docs/ide-guide.md)（`vs2015://ide-guide`）
-- [命令行调试指南](visual-studio-2015-mcp/docs/debug-guide.md)（`vs2015://debug-guide`）
-- [编译诊断、性能采集与历史比较指南](visual-studio-2015-mcp/docs/diagnostics-performance.md)（`vs2015://diagnostics-performance`）
-- [Windows Phone 8.1 与 Windows 10 Mobile 模拟器指南](visual-studio-2015-mcp/docs/phone-guide.md)（`vs2015://phone-guide`）
-- [手机客体性能接入现状与实测](visual-studio-2015-mcp/docs/mobile-performance.md)（`vs2015://mobile-performance`）
-- [v0.5.0 Release Notes](CHANGELOG.md)
+- [Full installation instructions, environment variables, and all 94 tools](visual-studio-2015-mcp/README.md)
+- [Command-line build guide](visual-studio-2015-mcp/docs/cli-guide.md) (`vs2015://cli-guide`)
+- [VS2015 IDE automation guide](visual-studio-2015-mcp/docs/ide-guide.md) (`vs2015://ide-guide`)
+- [Command-line debugging guide](visual-studio-2015-mcp/docs/debug-guide.md) (`vs2015://debug-guide`)
+- [Build diagnostics, performance capture, and historical comparisons](visual-studio-2015-mcp/docs/diagnostics-performance.md) (`vs2015://diagnostics-performance`)
+- [Windows Phone 8.1 and Windows 10 Mobile emulator guide](visual-studio-2015-mcp/docs/phone-guide.md) (`vs2015://phone-guide`)
+- [Phone guest performance integration and verification](visual-studio-2015-mcp/docs/mobile-performance.md) (`vs2015://mobile-performance`)
+- [v0.5.0 release notes](CHANGELOG.md)
 
-## 验证与测试
+## Verification and tests
 
-在 `visual-studio-2015-mcp` 目录可运行：
+Run these commands from `visual-studio-2015-mcp`:
 
 ```powershell
 npm test
@@ -119,8 +133,8 @@ npm run test:integration
 npm run test:cancellation
 ```
 
-其中 `npm test` 为环境独立单元测试（含需显式环境变量 `VS2015_TEST_INSTALLED_SDK=1` 才会启用的已安装 SDK 用例）；集成测试与实机手机/IDE/Portal 回归默认跳过外部依赖操作，仅在显式配置自有测试上下文时执行。
+`npm test` runs environment-independent unit tests. Set `VS2015_TEST_INSTALLED_SDK=1` to include tests that require an installed SDK. Integration tests and live phone, IDE, and Portal regression tests skip operations with external dependencies by default and run only when you explicitly configure test contexts you control.
 
-## 许可证
+## License
 
-本项目基于 [MIT License](LICENSE) 开源。
+This project is open source under the [MIT License](LICENSE).

@@ -4,7 +4,7 @@
 
 ## 本地开发
 
-网站使用 Node.js 24.16.0 和 pnpm 11.25.0。服务运行要求见[项目说明](../README.md)。在仓库根目录执行：
+网站使用 Node.js 24.16.0 和 pnpm 11.25.0。服务运行要求见[中文项目说明](../README.zh-CN.md)（或 [English README](../README.md)）。在仓库根目录执行：
 
 ```powershell
 npm ci --prefix visual-studio-2015-mcp --omit=dev
