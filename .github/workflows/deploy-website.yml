@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: Publish to the public GitHub Pages site
+        description: Publish to the public GitHub Pages mirror
         type: boolean
         default: false
 
@@ -61,12 +61,36 @@ jobs:
           pnpm --dir website install --frozen-lockfile
       - name: Check Astro and TypeScript
         run: pnpm --dir website check
-      - name: Build static site
+      - name: Build primary root website (vs2015mcp.benli06.site)
         run: pnpm --dir website build
         env:
-          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
-          SITE_BASE: ${{ steps.pages.outputs.base_path }}
-      - name: Archive static site
+          SITE_ORIGIN: https://vs2015mcp.benli06.site
+          SITE_BASE: /
+          CANONICAL_ORIGIN: https://vs2015mcp.benli06.site
+      - name: Verify primary SEO and internal links
+        run: pnpm --dir website verify:seo
+        env:
+          CANONICAL_ORIGIN: https://vs2015mcp.benli06.site
+          SITE_BASE: /
+      - name: Upload primary root site bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vs2015-mcp-website-root
+          path: website/dist
+      - name: Build GitHub Pages mirror
+        run: pnpm --dir website build
+        env:
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin || 'https://vs2015mcp.benli06.site' }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path || '/' }}
+          CANONICAL_ORIGIN: https://vs2015mcp.benli06.site
+          SITE_MIRROR_MODE: ${{ (steps.pages.outputs.origin && steps.pages.outputs.origin != 'https://vs2015mcp.benli06.site') && 'true' || 'false' }}
+      - name: Verify GitHub Pages mirror SEO
+        run: pnpm --dir website verify:seo
+        env:
+          CANONICAL_ORIGIN: https://vs2015mcp.benli06.site
+          SITE_BASE: ${{ steps.pages.outputs.base_path || '/' }}
+          SITE_MIRROR_MODE: ${{ (steps.pages.outputs.origin && steps.pages.outputs.origin != 'https://vs2015mcp.benli06.site') && 'true' || 'false' }}
+      - name: Archive static site for GitHub Pages
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: website/dist
@@ -75,12 +99,14 @@ jobs:
     needs: build
     if: >-
       github.repository == 'A-BenLi06/VS2015-MCP' &&
-      vars.WEBSITE_PAGES_DEPLOY_ENABLED == 'true' &&
       (
-        (github.event_name == 'push' && github.ref == 'refs/heads/codex/vs2015-mcp') ||
+        (github.event_name == 'workflow_dispatch' && inputs.deploy) ||
         (
-          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-          (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+          vars.WEBSITE_PAGES_DEPLOY_ENABLED == 'true' &&
+          (
+            (github.event_name == 'push' && github.ref == 'refs/heads/codex/vs2015-mcp') ||
+            (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+          )
         )
       )
     runs-on: ubuntu-latest
