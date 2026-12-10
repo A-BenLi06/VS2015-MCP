@@ -49,22 +49,9 @@ The repository also includes the [`windows81-metro-dev`](windows81-metro-dev/SKI
 
 ## Installation and configuration
 
-### Option A: From source or GitHub Releases
+### Option A: npm / npx (Recommended)
 
-Download and extract **Source code (zip)** from [GitHub Releases](https://github.com/A-BenLi06/VS2015-MCP/releases), or clone the repository:
-
-```powershell
-git clone https://github.com/A-BenLi06/VS2015-MCP.git
-Set-Location .\VS2015-MCP\visual-studio-2015-mcp
-npm ci --omit=dev
-pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1
-```
-
-`Print-McpConfig.ps1` prints a `mcpServers` JSON configuration with absolute paths for your machine. Merge its `command`, `args`, and `env` fields into your MCP client's configuration. The script leaves client configuration files and system environment variables untouched.
-
-### Option B: npm / npx (package & MCP Registry metadata ready)
-
-Once published to npm (`@benli06/visual-studio-2015-mcp`, Registry ID `io.github.A-BenLi06/visual-studio-2015-mcp`), clients can also invoke the stdio binary directly:
+The server is published on [npm (`@benli06/visual-studio-2015-mcp`)](https://www.npmjs.com/package/@benli06/visual-studio-2015-mcp) and listed in the [Official MCP Registry (`io.github.A-BenLi06/visual-studio-2015-mcp`)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.A-BenLi06%2Fvisual-studio-2015-mcp/versions/latest). Clients can invoke the stdio server directly:
 
 ```json
 {
@@ -76,6 +63,19 @@ Once published to npm (`@benli06/visual-studio-2015-mcp`, Registry ID `io.github
   }
 }
 ```
+
+### Option B: From source or GitHub Releases
+
+Download and extract **Source code (zip)** from [GitHub Releases](https://github.com/A-BenLi06/VS2015-MCP/releases), or clone the repository:
+
+```powershell
+git clone https://github.com/A-BenLi06/VS2015-MCP.git
+Set-Location .\VS2015-MCP\visual-studio-2015-mcp
+npm ci --omit=dev
+pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1
+```
+
+`Print-McpConfig.ps1` prints a `mcpServers` JSON configuration with absolute paths for your machine. Merge its `command`, `args`, and `env` fields into your MCP client's configuration. The script leaves client configuration files and system environment variables untouched.
 
 ### Optional: Install PerfView and CDB
 

@@ -236,6 +236,7 @@ const selectedPhoneGroup = area === 'tools' || area === 'tutorials'
       </nav>
       <div class="footer-inner">
         <span>{productName} · {isEn ? 'Open-source MCP Server' : '开源 MCP 服务'}</span>
+        <a href="https://www.npmjs.com/package/@benli06/visual-studio-2015-mcp">npm</a>
         <a href={`${repository}/blob/main/LICENSE`}>{isEn ? 'MIT License' : 'MIT 许可证'}</a>
         <a href={fromBase(withLocale('docs/licenses.html', lang))}>{isEn ? 'Third-party Notices' : '第三方声明'}</a>
         <a href={switchHref} hreflang={isEn ? 'zh-CN' : 'en'}>{isEn ? '简体中文版' : 'English'}</a>

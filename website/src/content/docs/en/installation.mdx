@@ -1,6 +1,6 @@
 ---
 title: Installation & Setup
-description: Install Visual Studio 2015 MCP Server from source, GitHub Releases, or npm/npx and generate your local MCP stdio configuration.
+description: Run Visual Studio 2015 MCP Server directly via npm/npx or install from GitHub Releases and configure your local MCP client.
 ---
 
 import { repository } from '../../../lib/site';
@@ -10,25 +10,11 @@ import { nodeMinimum, version } from '../../../lib/source';
 
 - Windows with a full Visual Studio 2015 installation and target SDKs for your solutions.
 - Node.js {nodeMinimum} or later and PowerShell 7 (`pwsh`).
-- For phone emulator automation: Windows Phone 8.1 or Windows 10 Mobile SDKs and images, Hyper-V enabled, and permissions to run XDE. See [Windows Phone MCP](../windows-phone/).
+- For phone emulator automation: Windows Phone 8.1 or Windows 10 Mobile SDKs and images, Hyper-V enabled, and permissions to run XDE. See [Windows Phone MCP](../../windows-phone/).
 
-## Option 1: From GitHub Releases or Git
+## Option 1: Install via npm / npx (Recommended)
 
-<a href={`${repository}/archive/refs/tags/v${version}.zip`} class="button button-primary">Download v{version} Source ZIP</a>
-
-Or clone the repository in a regular PowerShell 7 session:
-
-```powershell
-git clone https://github.com/A-BenLi06/VS2015-MCP.git
-Set-Location .\VS2015-MCP\visual-studio-2015-mcp
-npm ci --omit=dev
-```
-
-If using the source ZIP archive, extract it, enter `visual-studio-2015-mcp`, and run `npm ci --omit=dev`.
-
-## Option 2: npm / npx (package & MCP Registry metadata ready)
-
-The package manifest (`@benli06/visual-studio-2015-mcp`) and official MCP Registry entry (`io.github.A-BenLi06/visual-studio-2015-mcp`) expose `visual-studio-2015-mcp` and `vs2015-mcp` CLI binary entry points. Once published to npm, clients can also run:
+The server is live on [npm (`@benli06/visual-studio-2015-mcp`)](https://www.npmjs.com/package/@benli06/visual-studio-2015-mcp) and published in the [Official MCP Registry (`io.github.A-BenLi06/visual-studio-2015-mcp`)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.A-BenLi06%2Fvisual-studio-2015-mcp/versions/latest). Add it directly to any `mcpServers`-compatible client:
 
 ```json
 {
@@ -41,7 +27,21 @@ The package manifest (`@benli06/visual-studio-2015-mcp`) and official MCP Regist
 }
 ```
 
-## Configure your MCP client
+## Option 2: From GitHub Releases or Git
+
+If you prefer pinned local paths or want to run the bundled `Get-PerfView.ps1` and `Get-WindowsDebugger.ps1` helper scripts directly from a checkout:
+
+<a href={`${repository}/archive/refs/tags/v${version}.zip`} class="button button-primary">Download v{version} Source ZIP</a>
+
+```powershell
+git clone https://github.com/A-BenLi06/VS2015-MCP.git
+Set-Location .\VS2015-MCP\visual-studio-2015-mcp
+npm ci --omit=dev
+```
+
+If using the source ZIP archive, extract it, enter `visual-studio-2015-mcp`, and run `npm ci --omit=dev`.
+
+### Generate local MCP client configuration
 
 Generate a ready-to-paste `mcpServers` JSON snippet using absolute paths on your machine. The script only prints JSON and never modifies client files or system environment variables:
 
@@ -76,4 +76,4 @@ pwsh -NoProfile -File .\scripts\Get-PerfView.ps1 -Version 4.0.0
 pwsh -NoProfile -File .\scripts\Get-WindowsDebugger.ps1
 ```
 
-Pass the returned paths to `Print-McpConfig.ps1` using `-PerfViewPath`, `-DebuggerRoot`, and optionally `-HistoryRoot`. See [Debugging & PerfView MCP](../profiling/) for details.
+Pass the returned paths to `Print-McpConfig.ps1` using `-PerfViewPath`, `-DebuggerRoot`, and optionally `-HistoryRoot` (or set `VS2015_MCP_PERFVIEW`, `VS2015_MCP_DEBUGGER_ROOT`, and `VS2015_MCP_HISTORY` directly in your client's `env` block). See [Debugging & PerfView MCP](../../profiling/) for details.

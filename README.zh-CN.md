@@ -48,7 +48,22 @@
 
 ## 安装与配置
 
-### 1. 获取源码
+### 方式一：通过 npm / npx 直接使用（推荐）
+
+服务端已发布至 [npm（`@benli06/visual-studio-2015-mcp`）](https://www.npmjs.com/package/@benli06/visual-studio-2015-mcp) 并收录于[官方 MCP Registry（`io.github.A-BenLi06/visual-studio-2015-mcp`）](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.A-BenLi06%2Fvisual-studio-2015-mcp/versions/latest)，可在客户端配置中直接使用：
+
+```json
+{
+  "mcpServers": {
+    "visual-studio-2015": {
+      "command": "npx",
+      "args": ["-y", "@benli06/visual-studio-2015-mcp"]
+    }
+  }
+}
+```
+
+### 方式二：从源码或 GitHub Releases 运行
 
 从 [GitHub Releases](https://github.com/A-BenLi06/VS2015-MCP/releases) 下载对应版本的 **Source code (zip)** 并解压，或克隆本仓库：
 

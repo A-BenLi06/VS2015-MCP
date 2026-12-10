@@ -5,11 +5,11 @@ import Site from '../layouts/Site.astro';
 import { getCatalog } from '../lib/catalog';
 import { getTopicCards } from '../lib/features';
 import { buildHomeJsonLd } from '../lib/seo';
-import { docsPath, featuresPath, fromBase, productName, repository, topicPath, tutorialPath } from '../lib/site';
+import { docsPath, featuresPath, fromBase, installPath, productName, topicPath, tutorialPath } from '../lib/site';
 
 const { tools, version } = await getCatalog();
 const topics = getTopicCards('zh-CN');
-const description = `用 MCP 客户端调用本地 Visual Studio 2015 工具，完成 MSBuild 14 构建、EnvDTE IDE 自动化、UWP/Windows Phone 8.1 与 10 Mobile 模拟器操控及 PerfView 性能分析（${tools.length} 项工具）。`;
+const description = `用 MCP 客户端调用本地 Visual Studio 2015 工具，完成 MSBuild 14 构建、EnvDTE IDE 自动化、UWP/Windows Phone 8.1 与 10 Mobile 模拟器操控及 PerfView 性能分析（v${version} · ${tools.length} 项工具）。`;
 const jsonLd = buildHomeJsonLd('zh-CN', version, tools.length);
 const discovery = JSON.stringify({
   capabilities: {
@@ -36,7 +36,7 @@ const discovery = JSON.stringify({
         <p>{description}</p>
         <div class="hub-actions">
           <a class="button button-primary" href={fromBase(docsPath)}>快速开始</a>
-          <a class="button button-secondary" href={`${repository}/archive/refs/tags/v${version}.zip`}>下载源码</a>
+          <a class="button button-secondary" href={fromBase(installPath)}>安装与 npx 配置</a>
         </div>
       </div>
       <Editor code={discovery} filename="discover.json" language="json" caption="vs2015_discover 返回节选" preview />

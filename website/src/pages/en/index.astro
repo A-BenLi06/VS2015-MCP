@@ -5,11 +5,11 @@ import Site from '../../layouts/Site.astro';
 import { getCatalog } from '../../lib/catalog';
 import { getTopicCards } from '../../lib/features';
 import { buildHomeJsonLd } from '../../lib/seo';
-import { docsPath, featuresPath, fromBase, productName, repository, topicPath, tutorialPath, tutorials, withLocale } from '../../lib/site';
+import { docsPath, featuresPath, fromBase, installPath, productName, topicPath, tutorialPath, tutorials, withLocale } from '../../lib/site';
 
 const { tools, version } = await getCatalog();
 const topics = getTopicCards('en');
-const description = `Local stdio MCP server for Visual Studio 2015 Update 3, MSBuild 14, EnvDTE IDE automation, UWP, Windows Phone 8.1 & 10 Mobile emulators, CDB, and PerfView (${tools.length} tools).`;
+const description = `Local stdio MCP server for Visual Studio 2015 Update 3, MSBuild 14, EnvDTE IDE automation, UWP, Windows Phone 8.1 & 10 Mobile emulators, CDB, and PerfView (v${version} · ${tools.length} tools).`;
 const jsonLd = buildHomeJsonLd('en', version, tools.length);
 const discovery = JSON.stringify({
   capabilities: {
@@ -36,7 +36,7 @@ const discovery = JSON.stringify({
         <p>{description}</p>
         <div class="hub-actions">
           <a class="button button-primary" href={fromBase(withLocale(docsPath, 'en'))}>Quick Start</a>
-          <a class="button button-secondary" href={`${repository}/archive/refs/tags/v${version}.zip`}>Download v{version}</a>
+          <a class="button button-secondary" href={fromBase(withLocale(installPath, 'en'))}>Install via npx</a>
         </div>
       </div>
       <Editor code={discovery} filename="discover.json" language="json" caption="Sample vs2015_discover output" preview />

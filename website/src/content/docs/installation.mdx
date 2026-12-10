@@ -1,6 +1,6 @@
 ---
 title: 安装与配置
-description: 获取服务端源码、安装生产依赖并生成当前机器的 MCP stdio 配置。
+description: 通过 npm/npx 直接启动，或下载源码运行配置脚本接入 Visual Studio 2015 MCP 服务。
 ---
 
 import { repository } from '../../lib/site';
@@ -12,23 +12,9 @@ import { nodeMinimum, version } from '../../lib/source';
 - Node.js {nodeMinimum} 或更高版本和 PowerShell 7（`pwsh`）。
 - 如需手机模拟器，安装对应 SDK 与镜像，启用 Hyper-V，并确认当前用户可运行模拟器。详见[手机模拟器指南](./guide-phone-guide.html)。
 
-## 获取源码
+## 方式一：通过 npm / npx 直接使用（推荐）
 
-<a href={`${repository}/archive/refs/tags/v${version}.zip`} class="button button-primary">下载 v{version} 源码 ZIP</a>
-
-也可以使用 Git。以下命令在普通 PowerShell 7 中运行。
-
-```powershell
-git clone https://github.com/A-BenLi06/VS2015-MCP.git
-Set-Location .\VS2015-MCP\visual-studio-2015-mcp
-npm ci --omit=dev
-```
-
-使用 ZIP 时，解压并进入其中的 `visual-studio-2015-mcp` 目录，再运行 `npm ci --omit=dev`。
-
-### 通过 npm / npx（已备好包清单与 MCP Registry 元数据）
-
-npm 包名 `@benli06/visual-studio-2015-mcp` 与官方 MCP Registry 标识 `io.github.A-BenLi06/visual-studio-2015-mcp` 已配置就绪，发布后也可直接使用 `npx` 启动本地 stdio 服务：
+服务端已发布至 [npm（`@benli06/visual-studio-2015-mcp`）](https://www.npmjs.com/package/@benli06/visual-studio-2015-mcp) 并收录于[官方 MCP Registry（`io.github.A-BenLi06/visual-studio-2015-mcp`）](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.A-BenLi06%2Fvisual-studio-2015-mcp/versions/latest)。在支持 `mcpServers` 的客户端中直接配置即可：
 
 ```json
 {
@@ -41,15 +27,29 @@ npm 包名 `@benli06/visual-studio-2015-mcp` 与官方 MCP Registry 标识 `io.g
 }
 ```
 
-## 配置客户端
+## 方式二：从源码或 Release 压缩包运行
 
-生成当前机器的配置。脚本只输出 JSON，由你将输出合并到客户端配置。
+如果需要固定本地绝对路径或运行随附的 `Get-PerfView.ps1` / `Get-WindowsDebugger.ps1` 工具脚本，可下载源码包或克隆仓库：
+
+<a href={`${repository}/archive/refs/tags/v${version}.zip`} class="button button-primary">下载 v{version} 源码 ZIP</a>
+
+```powershell
+git clone https://github.com/A-BenLi06/VS2015-MCP.git
+Set-Location .\VS2015-MCP\visual-studio-2015-mcp
+npm ci --omit=dev
+```
+
+使用 ZIP 时，解压并进入其中的 `visual-studio-2015-mcp` 目录，再运行 `npm ci --omit=dev`。
+
+### 生成本机客户端配置
+
+脚本只输出 JSON，不会修改客户端配置或系统环境变量：
 
 ```powershell
 pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1
 ```
 
-支持 `mcpServers` 的客户端可使用下面的结构。路径请以脚本输出为准。其他客户端使用同样的 `command`、`args`、`env` 配置 stdio 服务器。
+输出结构如下（路径以本机脚本实际输出为准）：
 
 ```json
 {
@@ -76,4 +76,4 @@ pwsh -NoProfile -File .\scripts\Get-PerfView.ps1 -Version 4.0.0
 pwsh -NoProfile -File .\scripts\Get-WindowsDebugger.ps1
 ```
 
-可用 `-PerfViewPath` 与 `-DebuggerRoot` 把工具路径传给 `Print-McpConfig.ps1`，再用 `-HistoryRoot` 指定运行记录和诊断产物目录。详见[诊断与性能](./guide-diagnostics-performance.html)及[命令行调试](./guide-debug-guide.html)。
+可用 `-PerfViewPath` 与 `-DebuggerRoot` 把工具路径传给 `Print-McpConfig.ps1`（或直接配置为 `VS2015_MCP_PERFVIEW`、`VS2015_MCP_DEBUGGER_ROOT` 环境变量），再用 `-HistoryRoot` 指定运行记录和诊断产物目录。详见[诊断与性能](./guide-diagnostics-performance.html)及[命令行调试](./guide-debug-guide.html)。

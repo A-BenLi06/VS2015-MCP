@@ -108,6 +108,11 @@ export function buildHomeJsonLd(lang: Locale, version: string, toolCount: number
         inLanguage: lang,
         url,
         codeRepository: repository,
+        sameAs: [
+          repository,
+          'https://www.npmjs.com/package/@benli06/visual-studio-2015-mcp',
+          'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.A-BenLi06%2Fvisual-studio-2015-mcp/versions/latest',
+        ],
         downloadUrl: `${repository}/releases/tag/v${version}`,
         license: 'https://opensource.org/licenses/MIT',
         isAccessibleForFree: true,

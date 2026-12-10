@@ -5,13 +5,26 @@ description: Connect Claude Code to Visual Studio 2015 MCP Server to discover Wi
 
 ## 1. Connect the MCP server to Claude Code
 
-First complete [Installation & Setup](../../docs/installation.html) and generate your stdio configuration from a regular PowerShell 7 session:
+First complete [Installation & Setup](../../docs/installation.html). The quickest setup uses the published npm package directly in your Claude Code `.mcp.json` (or user MCP configuration):
+
+```json
+{
+  "mcpServers": {
+    "visual-studio-2015": {
+      "command": "npx",
+      "args": ["-y", "@benli06/visual-studio-2015-mcp"]
+    }
+  }
+}
+```
+
+Or, from a local source checkout in a regular PowerShell 7 session, run `Print-McpConfig.ps1` and merge its exact `command`, `args`, and `env` fields:
 
 ```powershell
 pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1
 ```
 
-Register the `visual-studio-2015` stdio server in your Claude Code `.mcp.json` (or user MCP configuration) using the exact `command`, `args`, and `env` emitted by `Print-McpConfig.ps1`. Avoid launching Claude Code from a newer Visual Studio Developer Prompt so `INCLUDE`, `LIB`, and `PATH` stay clean.
+Avoid launching Claude Code from a newer Visual Studio Developer Prompt so `INCLUDE`, `LIB`, and `PATH` stay clean.
 
 ## 2. Discover VS2015 and Windows Phone SDKs
 
