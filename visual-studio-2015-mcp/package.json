@@ -1,5 +1,5 @@
 {
-  "name": "visual-studio-2015-mcp",
+  "name": "@benli06/visual-studio-2015-mcp",
   "version": "0.5.0",
   "mcpName": "io.github.A-BenLi06/visual-studio-2015-mcp",
   "description": "MCP server for Visual Studio 2015, MSBuild 14, UWP, and Windows Phone emulator automation. Build, debug, deploy, and profile legacy Windows apps with AI agents.",

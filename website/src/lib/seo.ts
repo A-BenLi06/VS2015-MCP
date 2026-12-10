@@ -100,7 +100,7 @@ export function buildHomeJsonLd(lang: Locale, version: string, toolCount: number
       {
         '@type': 'SoftwareApplication',
         name: 'Visual Studio 2015 MCP Server',
-        alternateName: ['VS2015-MCP', 'VS2015 MCP', 'visual-studio-2015-mcp'],
+        alternateName: ['VS2015-MCP', 'VS2015 MCP', '@benli06/visual-studio-2015-mcp', 'visual-studio-2015-mcp'],
         applicationCategory: 'DeveloperApplication',
         applicationSubCategory: 'Model Context Protocol Server',
         operatingSystem: 'Windows 10, Windows 11',

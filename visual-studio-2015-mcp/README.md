@@ -21,7 +21,7 @@ pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1
 
 The script prints a `mcpServers` JSON configuration using local paths. Merge it into a client that supports that format. Other clients can use the same `command`, `args`, and `env` fields to configure a stdio service. The script leaves client settings untouched.
 
-When installed from npm (`visual-studio-2015-mcp`), the package also exposes `visual-studio-2015-mcp` and `vs2015-mcp` CLI binary entry points (`npx -y visual-studio-2015-mcp`).
+When installed from npm (`@benli06/visual-studio-2015-mcp`), the package also exposes `visual-studio-2015-mcp` and `vs2015-mcp` CLI binary entry points (`npx -y @benli06/visual-studio-2015-mcp`).
 
 Configure the client to run `node` directly with the absolute path to `src/server.mjs` to keep package manager startup logs out of protocol stdout. When you run `npm start` manually, the service waits for stdin. Each client connection uses its own service process.
 

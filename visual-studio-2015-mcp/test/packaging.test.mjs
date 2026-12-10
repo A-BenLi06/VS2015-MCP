@@ -15,7 +15,7 @@ test('npm package metadata, CLI flags, runtime assets, and server.json are consi
   const pkg = JSON.parse(await readFile(path.join(packageRoot, 'package.json'), 'utf8'));
 
   assert.notEqual(pkg.private, true);
-  assert.equal(pkg.name, 'visual-studio-2015-mcp');
+  assert.equal(pkg.name, '@benli06/visual-studio-2015-mcp');
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.mcpName, 'io.github.A-BenLi06/visual-studio-2015-mcp');
   assert.equal(pkg.bin?.['visual-studio-2015-mcp'], 'src/server.mjs');

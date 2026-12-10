@@ -28,14 +28,14 @@ If using the source ZIP archive, extract it, enter `visual-studio-2015-mcp`, and
 
 ## Option 2: npm / npx (package & MCP Registry metadata ready)
 
-The package manifest (`visual-studio-2015-mcp`) and official MCP Registry entry (`io.github.A-BenLi06/visual-studio-2015-mcp`) expose `visual-studio-2015-mcp` and `vs2015-mcp` CLI binary entry points. Once published to npm, clients can also run:
+The package manifest (`@benli06/visual-studio-2015-mcp`) and official MCP Registry entry (`io.github.A-BenLi06/visual-studio-2015-mcp`) expose `visual-studio-2015-mcp` and `vs2015-mcp` CLI binary entry points. Once published to npm, clients can also run:
 
 ```json
 {
   "mcpServers": {
     "visual-studio-2015": {
       "command": "npx",
-      "args": ["-y", "visual-studio-2015-mcp"]
+      "args": ["-y", "@benli06/visual-studio-2015-mcp"]
     }
   }
 }

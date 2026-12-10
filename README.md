@@ -8,7 +8,7 @@
 
 [Official Website & Docs (English)](https://vs2015mcp.benli06.site/en/) · [中文官网](https://vs2015mcp.benli06.site/) · [简体中文](README.zh-CN.md)
 
-**Visual Studio 2015 MCP Server** (`visual-studio-2015-mcp`) is a local stdio [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for **legacy Windows development and AI agent automation**. It drives **Visual Studio 2015 Update 3 (MSBuild 14)**, **UWP / Windows 8.1 Metro** builds, **EnvDTE IDE automation**, **CDB / PerfView diagnostics**, and **Windows Phone 8.1 / Windows 10 Mobile emulators** in controlled sessions with explicit identity checks.
+**Visual Studio 2015 MCP Server** (`@benli06/visual-studio-2015-mcp`) is a local stdio [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for **legacy Windows development and AI agent automation**. It drives **Visual Studio 2015 Update 3 (MSBuild 14)**, **UWP / Windows 8.1 Metro** builds, **EnvDTE IDE automation**, **CDB / PerfView diagnostics**, and **Windows Phone 8.1 / Windows 10 Mobile emulators** in controlled sessions with explicit identity checks.
 
 Version **v0.5.0** provides **94 MCP tools** and **6 built-in documentation resources** (`vs2015://*`). The protocol layer uses the official `@modelcontextprotocol/server` SDK. PowerShell 7 runs native command-line tools, a separate 32-bit Windows PowerShell 5.1 process loads the x86 .NET Framework assemblies for XDE and CoreCon, and IDE automation connects to a running VS2015 instance through an x86 .NET Framework STA bridge compiled on demand — no VS extension required. It uses locally installed SDKs and emulator images with no model downloads or external AI API calls.
 
@@ -64,14 +64,14 @@ pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1
 
 ### Option B: npm / npx (package & MCP Registry metadata ready)
 
-Once published to npm (`visual-studio-2015-mcp`, Registry ID `io.github.A-BenLi06/visual-studio-2015-mcp`), clients can also invoke the stdio binary directly:
+Once published to npm (`@benli06/visual-studio-2015-mcp`, Registry ID `io.github.A-BenLi06/visual-studio-2015-mcp`), clients can also invoke the stdio binary directly:
 
 ```json
 {
   "mcpServers": {
     "visual-studio-2015": {
       "command": "npx",
-      "args": ["-y", "visual-studio-2015-mcp"]
+      "args": ["-y", "@benli06/visual-studio-2015-mcp"]
     }
   }
 }

@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "visual-studio-2015-mcp",
+      "identifier": "@benli06/visual-studio-2015-mcp",
       "version": "0.5.0",
       "runtimeHint": "npx",
       "transport": {
