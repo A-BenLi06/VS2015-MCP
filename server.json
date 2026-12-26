@@ -3,7 +3,7 @@
   "name": "io.github.A-BenLi06/visual-studio-2015-mcp",
   "title": "Visual Studio 2015 MCP Server",
   "description": "Visual Studio 2015, MSBuild 14, UWP & Windows Phone emulator automation for AI agents (94 tools).",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "websiteUrl": "https://vs2015mcp.benli06.site/en/",
   "repository": {
     "url": "https://github.com/A-BenLi06/VS2015-MCP",
@@ -23,7 +23,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@benli06/visual-studio-2015-mcp",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

@@ -10,7 +10,7 @@
 
 面向 Windows 的本地 stdio MCP 服务，用于在受控会话与显式身份校验下驱动 Visual Studio 2015（Update 3 / MSBuild 14）的构建、结构化诊断、调试、进程与性能采样、历史对照、常驻 IDE 自动化，以及 Windows Phone 8.1 / Windows 10 Mobile 模拟器操控、Device Portal 与客体 ETL 离线分析。
 
-当前版本为 **v0.5.0**，提供 **94 项 MCP 工具**与 **6 份内置文档资源**（`vs2015://*`）。协议层基于官方 `@modelcontextprotocol/server` SDK，原生命令行通过 PowerShell 7 执行，XDE / CoreCon 的 x86 .NET Framework 程序集通过独立的 32 位 Windows PowerShell 5.1 进程调用，IDE 自动化通过按需编译的 x86 .NET Framework STA 桥接连接运行中的 VS2015。无需安装 VS 扩展，不自动下载 SDK/镜像/模型，也不调用外部 AI API。
+当前版本为 **v0.5.1**，提供 **94 项 MCP 工具**与 **6 份内置文档资源**（`vs2015://*`）。协议层基于官方 `@modelcontextprotocol/server` SDK，原生命令行通过 PowerShell 7 执行，XDE / CoreCon 的 x86 .NET Framework 程序集通过独立的 32 位 Windows PowerShell 5.1 进程调用，IDE 自动化通过按需编译的 x86 .NET Framework STA 桥接连接运行中的 VS2015。无需安装 VS 扩展，不自动下载 SDK/镜像/模型，也不调用外部 AI API。
 
 仓库同时保留 [`windows81-metro-dev`](windows81-metro-dev/SKILL.md) 技能目录（Windows 8.1 Store / Windows Phone 8.1 Metro 应用开发规范与参考）。
 
@@ -133,7 +133,7 @@ pwsh -NoProfile -File .\scripts\Print-McpConfig.ps1 `
 - [编译诊断、性能采集与历史比较指南](visual-studio-2015-mcp/docs/diagnostics-performance.md)（`vs2015://diagnostics-performance`）
 - [Windows Phone 8.1 与 Windows 10 Mobile 模拟器指南](visual-studio-2015-mcp/docs/phone-guide.md)（`vs2015://phone-guide`）
 - [手机客体性能接入现状与实测](visual-studio-2015-mcp/docs/mobile-performance.md)（`vs2015://mobile-performance`）
-- [v0.5.0 Release Notes](CHANGELOG.md)
+- [v0.5.1 Release Notes](CHANGELOG.md)
 
 ## 验证与测试
 

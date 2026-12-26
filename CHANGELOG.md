@@ -2,6 +2,12 @@
 
 本文档记录 Visual Studio 2015 MCP 的版本变更与 Release Notes；更细粒度的开发与实机验证日志见 [`walkthrough.md`](walkthrough.md)。
 
+## v0.5.1 (2026-12-26)
+
+- 新增中英文官网、安装教程和 94 项工具的参数参考，README 提供中英文切换。
+- 提供 npm 命令行入口和 MCP Registry 清单。要使用本次 GitHub 发布的确切版本，请下载源码包，在 visual-studio-2015-mcp 目录运行 npm ci --omit=dev 和 .\scripts\Print-McpConfig.ps1。
+- 将 GitHub Actions 四组单元测试改为手动触发。日常开发无需启动 Win11 虚拟机。保留全部 94 项工具与 6 份内置资源。
+
 ## v0.5.0 (2026-11-26)
 
 `v0.5.0` 将工具总数扩展至 **94 项**（保留 **6 份**内置 `vs2015://*` 文档资源），重点补齐 Windows 10 Mobile Device Portal 在线采集与下载、PerfView 客体 ETL 事件汇总及包绑定原生 CPU 热点归因（`appCpu`），并强化桥接断连、采样截止点、热点单位与源码归档安装体验。本版本同时作为 `A-BenLi06/VS2015-MCP` 仓库的首个 GitHub Release 发布。

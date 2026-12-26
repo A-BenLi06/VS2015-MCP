@@ -10,7 +10,7 @@
 
 **Visual Studio 2015 MCP Server** (`@benli06/visual-studio-2015-mcp`) is a local stdio [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for **legacy Windows development and AI agent automation**. It drives **Visual Studio 2015 Update 3 (MSBuild 14)**, **UWP / Windows 8.1 Metro** builds, **EnvDTE IDE automation**, **CDB / PerfView diagnostics**, and **Windows Phone 8.1 / Windows 10 Mobile emulators** in controlled sessions with explicit identity checks.
 
-Version **v0.5.0** provides **94 MCP tools** and **6 built-in documentation resources** (`vs2015://*`). The protocol layer uses the official `@modelcontextprotocol/server` SDK. PowerShell 7 runs native command-line tools, a separate 32-bit Windows PowerShell 5.1 process loads the x86 .NET Framework assemblies for XDE and CoreCon, and IDE automation connects to a running VS2015 instance through an x86 .NET Framework STA bridge compiled on demand — no VS extension required. It uses locally installed SDKs and emulator images with no model downloads or external AI API calls.
+Version **v0.5.1** provides **94 MCP tools** and **6 built-in documentation resources** (`vs2015://*`). The protocol layer uses the official `@modelcontextprotocol/server` SDK. PowerShell 7 runs native command-line tools, a separate 32-bit Windows PowerShell 5.1 process loads the x86 .NET Framework assemblies for XDE and CoreCon, and IDE automation connects to a running VS2015 instance through an x86 .NET Framework STA bridge compiled on demand — no VS extension required. It uses locally installed SDKs and emulator images with no model downloads or external AI API calls.
 
 The repository also includes the [`windows81-metro-dev`](windows81-metro-dev/SKILL.md) skill, providing development conventions and platform references for Windows 8.1 Store and Windows Phone 8.1 Metro apps.
 
@@ -121,7 +121,7 @@ These documents describe tool parameters, execution behavior, verification evide
 - [Build diagnostics, performance capture, and historical comparisons](visual-studio-2015-mcp/docs/diagnostics-performance.md) (`vs2015://diagnostics-performance`)
 - [Windows Phone 8.1 and Windows 10 Mobile emulator guide](visual-studio-2015-mcp/docs/phone-guide.md) (`vs2015://phone-guide`)
 - [Phone guest performance integration and verification](visual-studio-2015-mcp/docs/mobile-performance.md) (`vs2015://mobile-performance`)
-- [v0.5.0 release notes](CHANGELOG.md)
+- [v0.5.1 release notes](CHANGELOG.md)
 
 ## Verification and tests
 
